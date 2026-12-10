@@ -71,7 +71,8 @@ public sealed class TransactionsController : ControllerBase
         decimal Amount,
         DateOnly OccurredOn,
         string? Description = null,
-        string? Notes = null);
+        string? Notes = null,
+        decimal? DestinationAmount = null);
 
     [HttpPut("{id:guid}")]
     [ProducesResponseType(typeof(TransactionResponse), StatusCodes.Status200OK)]
@@ -90,7 +91,8 @@ public sealed class TransactionsController : ControllerBase
                 request.Amount,
                 request.OccurredOn,
                 request.Description,
-                request.Notes),
+                request.Notes,
+                request.DestinationAmount),
             cancellationToken);
         return Ok(updated);
     }

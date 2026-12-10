@@ -10,7 +10,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { accountsApi } from "@/api/accounts";
 import { currenciesApi } from "@/api/currencies";
 import { notificationsApi } from "@/api/notifications";
-import { secureStore } from "@/security/secureStore";
+import { localStorage } from "@/storage/localStorage";
 import { useAuth } from "./AuthContext";
 import { AccountResponse } from "@/types/api";
 
@@ -62,8 +62,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const [storedAccounts, savedActiveId] = await Promise.all([
-          secureStore.getItemAsync(CACHED_ACCOUNTS_KEY),
-          secureStore.getItemAsync(ACTIVE_ACCOUNT_KEY),
+          localStorage.getItem(CACHED_ACCOUNTS_KEY),
+          localStorage.getItem(ACTIVE_ACCOUNT_KEY),
         ]);
         if (!mounted) return;
         if (storedAccounts) {
@@ -89,15 +89,19 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
   }, [isAuthActive, queryClient]);
 
   const {
-    data: rawAccounts = [],
+    data: rawAccounts,
     isLoading,
     refetch,
   } = useQuery({
     queryKey: ["accounts"],
     queryFn: async () => {
       const fetched = await accountsApi.getAccounts();
-      if (Array.isArray(fetched) && fetched.length > 0) {
-        void secureStore.setItemAsync(CACHED_ACCOUNTS_KEY, JSON.stringify(fetched));
+      if (Array.isArray(fetched)) {
+        if (fetched.length > 0) {
+          void localStorage.setItem(CACHED_ACCOUNTS_KEY, JSON.stringify(fetched));
+        } else {
+          void localStorage.removeItem(CACHED_ACCOUNTS_KEY);
+        }
         setOfflineAccounts(fetched);
       }
       return fetched;
@@ -114,7 +118,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const accounts: AccountResponse[] = useMemo(() => {
     if (!isAuthActive) return [];
-    const source = rawAccounts.length > 0 ? rawAccounts : offlineAccounts;
+    const source = rawAccounts !== undefined ? rawAccounts : offlineAccounts;
     return source.map((a) => ({
       ...a,
       currency: a.currencyCode,
@@ -130,7 +134,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
         const preferred = accounts.find((a) => a.isDefault) ?? accounts[0];
         if (preferred) {
           setSelectedAccountId(preferred.id);
-          void secureStore.setItemAsync(ACTIVE_ACCOUNT_KEY, preferred.id);
+          void localStorage.setItem(ACTIVE_ACCOUNT_KEY, preferred.id);
         }
       }
     } else {
@@ -149,12 +153,12 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
 
   const setActiveAccountId = useCallback((id: string) => {
     setSelectedAccountId(id);
-    void secureStore.setItemAsync(ACTIVE_ACCOUNT_KEY, id);
+    void localStorage.setItem(ACTIVE_ACCOUNT_KEY, id);
   }, []);
 
   const setActiveWorkspace = useCallback((acc: AccountResponse) => {
     setSelectedAccountId(acc.id);
-    void secureStore.setItemAsync(ACTIVE_ACCOUNT_KEY, acc.id);
+    void localStorage.setItem(ACTIVE_ACCOUNT_KEY, acc.id);
   }, []);
 
   const refetchAll = useCallback(async () => {

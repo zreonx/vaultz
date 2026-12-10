@@ -279,7 +279,7 @@ export const QuickNotesScreen: React.FC = () => {
   );
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="Quick Notes"
         subtitle={activeWorkspace ? activeWorkspace.name : "All Accounts"}

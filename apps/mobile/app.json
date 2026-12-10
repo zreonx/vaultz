@@ -8,17 +8,21 @@
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0B0F17",
     "primaryColor": "#0B0F17",
-    "jsEngine": "hermes",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.vaultz.mobile",
-      "backgroundColor": "#0B0F17",
-      "jsEngine": "hermes"
+      "buildNumber": "1",
+      "backgroundColor": "#0B0F17"
     },
     "android": {
       "package": "com.vaultz.mobile",
+      "versionCode": 1,
       "backgroundColor": "#0B0F17",
-      "jsEngine": "hermes",
+      "permissions": [
+        "POST_NOTIFICATIONS",
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT"
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#0B0F17",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -32,7 +36,24 @@
     },
     "plugins": [
       "expo-secure-store",
-      "expo-local-authentication"
+      "expo-local-authentication",
+      "expo-font",
+      "expo-status-bar",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#0B0F17",
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 200
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#10B981"
+        }
+      ]
     ]
   }
 }

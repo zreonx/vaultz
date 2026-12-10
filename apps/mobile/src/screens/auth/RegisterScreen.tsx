@@ -35,6 +35,12 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
       return;
     }
 
+    if (!/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setError('Password must contain at least one letter and one number');
+      haptics.error();
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       haptics.error();
@@ -64,7 +70,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
         <View style={styles.brandContainer}>
           <Text style={[styles.brandName, { color: colors.textPrimary }]}>CREATE ACCOUNT</Text>
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            Start tracking personal finances with isolation
+            Track your personal finances securely
           </Text>
         </View>
 
@@ -94,7 +100,7 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
 
           <Input
             label="Full Name (Optional)"
-            placeholder="Jane Doe"
+            placeholder="Your full name"
             value={fullName}
             onChangeText={(val) => {
               setFullName(val);

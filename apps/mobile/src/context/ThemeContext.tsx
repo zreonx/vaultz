@@ -7,7 +7,7 @@ import React, {
   useMemo,
 } from "react";
 import { useColorScheme } from "react-native";
-import { secureStore } from "@/security/secureStore";
+import { localStorage } from "@/storage/localStorage";
 import { darkColors, lightColors, ThemeColors } from "@/theme/colors";
 import { haptics } from "@/utils/haptics";
 
@@ -43,7 +43,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     let isMounted = true;
     (async () => {
       try {
-        const saved = await secureStore.getItemAsync(STORAGE_KEY);
+        const saved = await localStorage.getItem(STORAGE_KEY);
         if (
           isMounted &&
           saved &&
@@ -64,7 +64,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({
     haptics.selection();
     setThemeModeState(mode);
     try {
-      await secureStore.setItemAsync(STORAGE_KEY, mode);
+      await localStorage.setItem(STORAGE_KEY, mode);
     } catch {
       // Ignore
     }

@@ -10,6 +10,7 @@ import { useTutorial } from '@/context/TutorialContext';
 import { useTheme } from '@/context/ThemeContext';
 import { accountsApi } from '@/api/accounts';
 import { typography, radius, spacing } from '@/theme/tokens';
+import { SUPPORTED_CURRENCIES } from '@/utils/currency';
 import { haptics } from '@/utils/haptics';
 
 interface CreateAccountModalProps {
@@ -19,7 +20,7 @@ interface CreateAccountModalProps {
 }
 
 const ACCOUNT_TYPES = ['Checking', 'Savings', 'CreditCard', 'Cash', 'Investment'];
-const CURRENCIES = ['USD', 'PHP', 'EUR', 'GBP', 'CAD', 'AUD', 'JPY', 'SGD'];
+const CURRENCIES = [...SUPPORTED_CURRENCIES];
 
 export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({
   visible,

@@ -153,7 +153,7 @@ export const NotificationsScreen: React.FC = () => {
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="Notifications"
         subtitle={unreadCount > 0 ? `${unreadCount} unread` : "All caught up"}

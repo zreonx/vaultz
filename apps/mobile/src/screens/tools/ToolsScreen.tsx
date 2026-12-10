@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -274,7 +274,7 @@ export const ToolsScreen: React.FC = () => {
 
   const loanPrincipalNum = Math.max(0, parseFloat(loanPrincipal) || 0);
   const loanRateNum = Math.max(0, parseFloat(loanRate) || 0);
-  const loanMonthsNum = Math.max(1, parseInt(loanMonths, 10) || 1);
+  const loanMonthsNum = Math.min(600, Math.max(1, parseInt(loanMonths, 10) || 1));
 
   const loanCalculation = useMemo(() => {
     const monthlyRate = loanRateNum / 100 / 12;
@@ -304,8 +304,19 @@ export const ToolsScreen: React.FC = () => {
 
   const savInitialNum = Math.max(0, parseFloat(savingsInitial) || 0);
   const savMonthlyNum = Math.max(0, parseFloat(savingsMonthly) || 0);
-  const savYearsNum = Math.max(1, parseInt(savingsYears, 10) || 1);
+  const savYearsNum = Math.min(100, Math.max(1, parseInt(savingsYears, 10) || 1));
   const savRateNum = Math.max(0, parseFloat(savingsRate) || 0);
+
+  const syncedWorkspaceCurrencyRef = useRef<string | undefined>(activeWorkspace?.currency);
+  useEffect(() => {
+    const wsCurr = activeWorkspace?.currency;
+    if (wsCurr && wsCurr !== syncedWorkspaceCurrencyRef.current) {
+      syncedWorkspaceCurrencyRef.current = wsCurr;
+      setFromCurr(wsCurr);
+      setLoanCurr(wsCurr);
+      setSavingsCurr(wsCurr);
+    }
+  }, [activeWorkspace?.currency]);
 
   const savingsCalculation = useMemo(() => {
     const monthlyRate = savRateNum / 100 / 12;
@@ -328,7 +339,7 @@ export const ToolsScreen: React.FC = () => {
   }, [savInitialNum, savMonthlyNum, savYearsNum, savRateNum]);
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="Calculators & Tools"
         subtitle={isLiveFx ? 'Live FX feed active' : 'Reference benchmark rates'}

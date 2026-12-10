@@ -1,19 +1,8 @@
 import { Platform } from "react-native";
-import Constants from "expo-constants";
 import { secureStore } from "@/security/secureStore";
 
 const DEFAULT_API_URL =
   process.env.EXPO_PUBLIC_API_URL || "https://vaultz-api.zreon.space";
-
-function isTunnelHost(host: string): boolean {
-  return (
-    host.endsWith(".exp.direct") ||
-    host.endsWith(".boltexpo.dev") ||
-    host.endsWith(".ngrok.io") ||
-    host.endsWith(".ngrok-free.app") ||
-    host.endsWith(".tunnel")
-  );
-}
 
 // Dynamic default API base URL:
 // - Web: uses current window hostname if on localhost
@@ -178,7 +167,10 @@ export async function apiClient<T>(
     const isAuthEndpoint =
       endpoint.includes("/auth/login") ||
       endpoint.includes("/auth/register") ||
-      endpoint.includes("/auth/forgot-password");
+      endpoint.includes("/auth/verify-2fa") ||
+      endpoint.includes("/auth/forgot-password") ||
+      endpoint.includes("/auth/reset-password") ||
+      endpoint.includes("/auth/verify-email");
 
     if (!isAuthEndpoint) {
       await secureStore.removeToken();

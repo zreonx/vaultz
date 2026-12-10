@@ -54,19 +54,20 @@ export const LendingScreen: React.FC = () => {
 
   const loadData = useCallback(async () => {
     try {
-      const [sumRes, itemsRes] = await Promise.all([
-        lendingApi.getSummary(activeWorkspace?.id),
-        lendingApi.list({
-          accountId: activeWorkspace?.id,
-          type:
-            selectedTab === "Lent" || selectedTab === "Borrowed"
-              ? selectedTab
-              : undefined,
-          status: selectedTab === "Settled" ? "Settled" : undefined,
-        }),
-      ]);
+      const sumRes = await lendingApi.getSummary(activeWorkspace?.id);
+      let records = sumRes.records || [];
+      if (selectedTab === "Lent" || selectedTab === "Borrowed") {
+        const typeLower = selectedTab.toLowerCase();
+        records = records.filter((r) =>
+          (r.typeName || "").toLowerCase().includes(typeLower)
+        );
+      } else if (selectedTab === "Settled") {
+        records = records.filter((r) =>
+          (r.statusName || "").toLowerCase().includes("settled")
+        );
+      }
       setSummary(sumRes);
-      setItems(itemsRes);
+      setItems(records);
     } catch {
       // Keep existing state on transient error
     } finally {
@@ -285,7 +286,7 @@ export const LendingScreen: React.FC = () => {
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="IOUs & Lending"
         subtitle={

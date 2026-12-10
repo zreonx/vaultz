@@ -14,7 +14,7 @@ import {
   getStarterQuickLogPresets,
   quickLogPresetsApi,
 } from '@/api/quickLogPresets';
-import { secureStore } from '@/security/secureStore';
+import { localStorage } from '@/storage/localStorage';
 import { useTheme } from '@/context/ThemeContext';
 import { typography, radius, spacing } from '@/theme/tokens';
 import { haptics } from '@/utils/haptics';
@@ -178,7 +178,7 @@ export const QuickLogCustomizeModal: React.FC<QuickLogCustomizeModalProps> = ({
     try {
       setSaving(true);
       const updated = await quickLogPresetsApi.replaceForAccount(accountId, payload);
-      await secureStore.setItemAsync(
+      await localStorage.setItem(
         `vaultz_quick_log_presets_${accountId}`,
         JSON.stringify(updated)
       );

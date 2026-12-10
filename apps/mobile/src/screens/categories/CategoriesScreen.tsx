@@ -157,7 +157,7 @@ export const CategoriesScreen: React.FC = () => {
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="Categories"
         subtitle={activeWorkspace ? activeWorkspace.name : "Global Categories"}

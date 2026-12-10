@@ -15,6 +15,12 @@ function mapAuthResult(raw: any, fallbackCurrency = "USD"): AuthResponse {
       defaultCurrencyCode: raw?.defaultCurrencyCode || fallbackCurrency,
       createdAtUtc: raw?.createdAtUtc || raw?.expiresAtUtc || new Date().toISOString(),
       isEmailVerified: raw?.isEmailVerified ?? true,
+      ...(typeof raw?.twoFactorEnabled === "boolean"
+        ? { twoFactorEnabled: raw.twoFactorEnabled }
+        : {}),
+      ...(raw?.twoFactorType !== undefined
+        ? { twoFactorType: raw.twoFactorType }
+        : {}),
     },
   };
 }

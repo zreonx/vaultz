@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useCallback, useMemo } from 'react';
-import { secureStore } from '@/security/secureStore';
+import { localStorage } from '@/storage/localStorage';
 import { useAuth } from './AuthContext';
 import { useWorkspace } from './WorkspaceContext';
 import { haptics } from '@/utils/haptics';
@@ -87,12 +87,12 @@ export const TutorialProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return user?.id ? `${STORAGE_KEY}_${user.id}` : STORAGE_KEY;
   }, [user?.id]);
 
-  // Load completion state from secure storage
+  // Load completion state from local storage
   useEffect(() => {
     let isMounted = true;
     (async () => {
       try {
-        const val = await secureStore.getItemAsync(userStorageKey);
+        const val = await localStorage.getItem(userStorageKey);
         if (isMounted) {
           setHasCompleted(val === 'true');
         }
@@ -137,22 +137,19 @@ export const TutorialProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const nextStep = useCallback(async () => {
     haptics.selection();
-    setCurrentStepIndex((prev) => {
-      if (prev + 1 >= MOBILE_TOUR_STEPS.length) {
-        haptics.success();
-        (async () => {
-          try {
-            await secureStore.setItemAsync(userStorageKey, 'true');
-          } catch {
-            // Ignore
-          }
-        })();
-        setHasCompleted(true);
-        return -1;
+    if (currentStepIndex + 1 >= MOBILE_TOUR_STEPS.length) {
+      haptics.success();
+      setCurrentStepIndex(-1);
+      setHasCompleted(true);
+      try {
+        await localStorage.setItem(userStorageKey, 'true');
+      } catch {
+        // Ignore
       }
-      return prev + 1;
-    });
-  }, [userStorageKey]);
+      return;
+    }
+    setCurrentStepIndex((prev) => prev + 1);
+  }, [currentStepIndex, userStorageKey]);
 
   const prevStep = useCallback(() => {
     haptics.selection();
@@ -164,7 +161,7 @@ export const TutorialProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setCurrentStepIndex(-1);
     setHasCompleted(true);
     try {
-      await secureStore.setItemAsync(userStorageKey, 'true');
+      await localStorage.setItem(userStorageKey, 'true');
     } catch {
       // Ignore
     }
@@ -173,7 +170,7 @@ export const TutorialProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const resetTour = useCallback(async () => {
     haptics.medium();
     try {
-      await secureStore.deleteItemAsync(userStorageKey);
+      await localStorage.removeItem(userStorageKey);
     } catch {
       // Ignore
     }

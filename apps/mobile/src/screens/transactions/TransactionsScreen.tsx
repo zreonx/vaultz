@@ -36,11 +36,15 @@ export const TransactionsScreen: React.FC = () => {
     pendingQueue,
     pendingCount,
     isSyncing,
+    syncVersion,
     syncQueue,
     removeQueuedTransaction,
   } = useOfflineSync();
   const { colors, isDark } = useTheme();
   const [transactions, setTransactions] = useState<TransactionDto[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasNextPage, setHasNextPage] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [selectedTab, setSelectedTab] =
     useState<(typeof FILTER_TABS)[number]>("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -114,6 +118,8 @@ export const TransactionsScreen: React.FC = () => {
         pageSize: 50,
       });
       setTransactions(res.items || []);
+      setPage(res.page || 1);
+      setHasNextPage(Boolean(res.hasNextPage));
     } catch {
       // Offline fallback: keep existing list
     } finally {
@@ -121,11 +127,44 @@ export const TransactionsScreen: React.FC = () => {
     }
   }, [activeWorkspace?.id, selectedTab, debouncedSearch]);
 
+  const loadMoreTransactions = useCallback(async () => {
+    if (isLoadingMore || !hasNextPage) return;
+    setIsLoadingMore(true);
+    try {
+      const nextPage = page + 1;
+      const res = await transactionsApi.list({
+        accountId: activeWorkspace?.id,
+        type: selectedTab === "All" ? undefined : selectedTab,
+        searchTerm: debouncedSearch || undefined,
+        page: nextPage,
+        pageSize: 50,
+      });
+      setTransactions((prev) => {
+        const existingIds = new Set(prev.map((t) => t.id));
+        const incoming = (res.items || []).filter((t) => !existingIds.has(t.id));
+        return [...prev, ...incoming];
+      });
+      setPage(res.page || nextPage);
+      setHasNextPage(Boolean(res.hasNextPage));
+    } catch {
+      // Keep loaded items on transient error
+    } finally {
+      setIsLoadingMore(false);
+    }
+  }, [isLoadingMore, hasNextPage, page, activeWorkspace?.id, selectedTab, debouncedSearch]);
+
   useFocusEffect(
     useCallback(() => {
       void loadTransactions();
     }, [loadTransactions])
   );
+
+  // Refresh server transactions once background offline sync completes
+  useEffect(() => {
+    if (syncVersion > 0) {
+      void loadTransactions();
+    }
+  }, [syncVersion, loadTransactions]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -467,6 +506,25 @@ export const TransactionsScreen: React.FC = () => {
               />
             }
             ItemSeparatorComponent={() => <View style={styles.separator} />}
+            onEndReached={() => {
+              if (hasNextPage && !isLoadingMore) {
+                void loadMoreTransactions();
+              }
+            }}
+            onEndReachedThreshold={0.4}
+            ListFooterComponent={
+              hasNextPage ? (
+                <View style={{ paddingVertical: spacing.md, alignItems: "center" }}>
+                  <Button
+                    title={isLoadingMore ? "Loading..." : "Load More"}
+                    variant="secondary"
+                    size="sm"
+                    isLoading={isLoadingMore}
+                    onPress={() => void loadMoreTransactions()}
+                  />
+                </View>
+              ) : undefined
+            }
             ListEmptyComponent={
               <Card style={styles.emptyCard}>
                 <Ionicons

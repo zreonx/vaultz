@@ -18,6 +18,7 @@ import {
   formatMoney,
   getReferenceExchangeRate,
 } from "@/utils/currency";
+import { getLocalDateString } from "@/utils/date";
 import { haptics } from "@/utils/haptics";
 import {
   AccountAllocationsOverviewResponse,
@@ -55,7 +56,7 @@ function resolveStringType(t: TransactionType | string | undefined): "Expense" |
 }
 
 function getTodayIso(): string {
-  return new Date().toISOString().split("T")[0];
+  return getLocalDateString();
 }
 
 export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
@@ -268,6 +269,8 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
           categoryId: type === "Transfer" ? null : selectedCategoryId,
           type,
           amount: parsedAmount,
+          destinationAmount:
+            type === "Transfer" ? parsedDestAmount : null,
           occurredOn: occurredOn.trim() || getTodayIso(),
           description: effectiveDescription,
           notes: notes.trim() || null,
@@ -283,7 +286,7 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
           category: resolvedCategoryName,
           categoryId: type === "Transfer" ? null : selectedCategoryId,
           description: effectiveDescription,
-          transactionDate: new Date().toISOString(),
+          transactionDate: getLocalDateString(),
           destinationAccountId:
             type === "Transfer" ? destinationAccountId : undefined,
           destinationAccountName: selectedDestAccount?.name,

@@ -1,14 +1,11 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from "react";
+import React, { createContext, useContext, useEffect, useState, useCallback, useRef } from "react";
 import { AppState, AppStateStatus } from "react-native";
 import { authApi } from "@/api/auth";
 import { ApiError, setOnUnauthorizedCallback } from "@/api/client";
 import { biometrics } from "@/security/biometrics";
 import { secureStore } from "@/security/secureStore";
+import { localStorage } from "@/storage/localStorage";
 import { AuthResponse, UserResponse } from "@/types/api";
-
-const CACHED_ACCOUNTS_KEY = "vaultz_cached_accounts";
-const ACTIVE_ACCOUNT_KEY = "vaultz_active_account_id";
-const OFFLINE_QUEUE_KEY = "vaultz_offline_pending_transactions_v1";
 
 export interface LoginOutcome {
   requiresTwoFactor: boolean;
@@ -62,14 +59,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isBiometricSupported, setIsBiometricSupported] = useState(false);
   const [isBiometricEnabled, setIsBiometricEnabled] = useState(false);
   const [isHideBalance, setIsHideBalance] = useState(false);
+  const userRef = useRef<UserResponse | null>(null);
+
+  useEffect(() => {
+    userRef.current = user;
+  }, [user]);
 
   const applyAuthResult = useCallback(async (res: AuthResponse) => {
     if (res.token) {
       await secureStore.saveToken(res.token);
       setToken(res.token);
     }
-    await secureStore.saveUserProfile(JSON.stringify(res.user));
-    setUser(res.user);
+    const prev = userRef.current;
+    const mergedUser: UserResponse = {
+      ...res.user,
+      twoFactorEnabled: res.user.twoFactorEnabled ?? prev?.twoFactorEnabled,
+      twoFactorType: res.user.twoFactorType ?? prev?.twoFactorType,
+    };
+    userRef.current = mergedUser;
+    setUser(mergedUser);
+    await secureStore.saveUserProfile(JSON.stringify(mergedUser));
     setIsBiometricLocked(false);
   }, []);
 
@@ -96,13 +105,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         }
 
-        // If biometric lock is enabled, require authentication on cold start
+        // If biometric lock is enabled, require authentication once BiometricLockScreen mounts
         if (bioSupported && bioEnabled) {
           setIsBiometricLocked(true);
-          const unlocked = await biometrics.authenticate("Unlock Vaultz");
-          if (unlocked) {
-            setIsBiometricLocked(false);
-          }
         }
 
         // Verify token and refresh profile against server
@@ -143,6 +148,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // Handle automatic logout on 401
   useEffect(() => {
     setOnUnauthorizedCallback(() => {
+      void Promise.all([
+        secureStore.clearAll(),
+        localStorage.clearUserData(),
+      ]);
       setToken(null);
       setUser(null);
       setIsBiometricLocked(false);
@@ -237,11 +246,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = async (): Promise<void> => {
     await authApi.logout();
-    await secureStore.clearAll();
     await Promise.all([
-      secureStore.deleteItemAsync(CACHED_ACCOUNTS_KEY),
-      secureStore.deleteItemAsync(ACTIVE_ACCOUNT_KEY),
-      secureStore.deleteItemAsync(OFFLINE_QUEUE_KEY),
+      secureStore.clearAll(),
+      localStorage.clearUserData(),
     ]);
     setToken(null);
     setUser(null);

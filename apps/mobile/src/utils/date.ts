@@ -1,3 +1,10 @@
+export function getLocalDateString(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
 export function formatDate(dateString: string | null | undefined): string {
   if (!dateString) return "—";
   try {
@@ -27,8 +34,8 @@ export function formatTime(utcTimestamp: string | null | undefined): string {
 export function isOverdue(dateString: string | null | undefined): boolean {
   if (!dateString) return false;
   try {
-    const today = new Date().toISOString().split("T")[0];
-    return dateString < today;
+    const today = getLocalDateString();
+    return dateString.split("T")[0] < today;
   } catch {
     return false;
   }

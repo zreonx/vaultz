@@ -127,7 +127,8 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                 Two-Factor Verification
               </Text>
               <Text style={[styles.helperCopy, { color: colors.textMuted }]}>
-                {twoFactorChallenge.twoFactorType === "Email"
+                {twoFactorChallenge.twoFactorType === "EmailOtp" ||
+                twoFactorChallenge.twoFactorType === "Email"
                   ? `Enter the 6-digit security code sent to ${twoFactorChallenge.email}.`
                   : "Enter the 6-digit code from your authenticator app or a recovery code."}
               </Text>
@@ -251,19 +252,6 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
                 onPress={handleLogin}
                 isLoading={isLoading}
                 style={styles.loginButton}
-              />
-
-              <Button
-                title="Fill Demo Credentials"
-                variant="secondary"
-                leftIcon="sparkles-outline"
-                onPress={() => {
-                  haptics.selection();
-                  setEmail("demo@vaultz.local");
-                  setPassword("Password123");
-                  if (error) setError(null);
-                }}
-                style={styles.demoButton}
               />
 
               <View style={styles.switchRow}>

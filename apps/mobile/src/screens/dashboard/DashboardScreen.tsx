@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from "react";
+import React, { useState, useCallback, useMemo, useEffect } from "react";
 import {
   View,
   Text,
@@ -32,7 +32,7 @@ import {
 } from "@/api/quickLogPresets";
 import { savingsGoalsApi } from "@/api/savingsGoals";
 import { transactionsApi } from "@/api/transactions";
-import { secureStore } from "@/security/secureStore";
+import { localStorage } from "@/storage/localStorage";
 import {
   AccountAllocationsOverviewResponse,
   DashboardSummaryDto,
@@ -43,7 +43,7 @@ import {
 } from "@/types/api";
 import { typography, radius, spacing } from "@/theme/tokens";
 import { formatMoney } from "@/utils/currency";
-import { formatDate } from "@/utils/date";
+import { formatDate, getLocalDateString } from "@/utils/date";
 import { haptics } from "@/utils/haptics";
 
 interface DashboardScreenProps {
@@ -72,7 +72,7 @@ function mapPresetIcon(icon: string): keyof typeof Ionicons.glyphMap {
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
   const { activeWorkspace, hideBalance, toggleHideBalance, refetchAll } =
     useWorkspace();
-  const { pendingQueue, pendingCount, isSyncing, syncQueue, enqueueTransaction } =
+  const { pendingQueue, pendingCount, isSyncing, syncVersion, syncQueue, enqueueTransaction } =
     useOfflineSync();
   const { registerTargetRect, isTourActive, currentStepIndex, nextStep } =
     useTutorial();
@@ -141,7 +141,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
           : Promise.resolve([]),
         accountId
           ? quickLogPresetsApi.getByAccount(accountId).catch(async () => {
-              const cached = await secureStore.getItemAsync(
+              const cached = await localStorage.getItem(
                 `vaultz_quick_log_presets_${accountId}`
               );
               return cached ? (JSON.parse(cached) as QuickLogPresetDto[]) : [];
@@ -153,11 +153,15 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
       setAllocationsOverview(allocData);
       setSavingsGoals(goalsData || []);
       setSavedPresets(presetsData || []);
-      if (accountId && presetsData.length > 0) {
-        void secureStore.setItemAsync(
-          `vaultz_quick_log_presets_${accountId}`,
-          JSON.stringify(presetsData)
-        );
+      if (accountId) {
+        if (presetsData.length > 0) {
+          void localStorage.setItem(
+            `vaultz_quick_log_presets_${accountId}`,
+            JSON.stringify(presetsData)
+          );
+        } else {
+          void localStorage.removeItem(`vaultz_quick_log_presets_${accountId}`);
+        }
       }
     } catch {
       // Offline fallback: keep existing or empty
@@ -171,6 +175,13 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
       void loadData();
     }, [loadData])
   );
+
+  // Refresh dashboard metrics once background offline sync finishes
+  useEffect(() => {
+    if (syncVersion > 0) {
+      void loadData();
+    }
+  }, [syncVersion, loadData]);
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -289,7 +300,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
       category: item.categoryName || item.label,
       categoryId: item.categoryId,
       description: item.label,
-      transactionDate: new Date().toISOString(),
+      transactionDate: getLocalDateString(),
       budgetSliceId: validSliceId,
     });
 

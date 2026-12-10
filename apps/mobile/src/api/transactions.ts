@@ -1,4 +1,5 @@
 import { apiClient } from "./client";
+import { getLocalDateString } from "@/utils/date";
 import {
   TransactionResponse,
   TransactionType,
@@ -28,6 +29,7 @@ export interface UpdateTransactionRequest {
   categoryId?: string | null;
   type: TransactionType | 'Expense' | 'Income' | 'Transfer' | string;
   amount: number;
+  destinationAmount?: number | null;
   occurredOn: string;
   description?: string | null;
   notes?: string | null;
@@ -81,7 +83,6 @@ export const transactionsApi = {
     if (resolvedType !== undefined) params.append("type", String(resolvedType));
     if (filter.searchTerm) {
       params.append("search", filter.searchTerm);
-      params.append("searchTerm", filter.searchTerm);
     }
     params.append("page", String(filter.page || 1));
     params.append("pageSize", String(filter.pageSize || 50));
@@ -117,7 +118,7 @@ export const transactionsApi = {
       type: resolveTransactionType(data.type) ?? TransactionType.Expense,
       amount: data.amount,
       destinationAmount: data.destinationAmount || null,
-      occurredOn: (data.occurredOn || data.transactionDate || new Date().toISOString()).split('T')[0],
+      occurredOn: (data.occurredOn || data.transactionDate || getLocalDateString()).split('T')[0],
       description: data.description || data.category || 'Transaction',
       notes: data.notes || null,
       budgetSliceId: data.budgetSliceId || null,
@@ -144,6 +145,7 @@ export const transactionsApi = {
       categoryId: data.categoryId || null,
       type: resolveTransactionType(data.type) ?? TransactionType.Expense,
       amount: data.amount,
+      destinationAmount: data.destinationAmount ?? null,
       occurredOn: data.occurredOn.split('T')[0],
       description: data.description?.trim() || null,
       notes: data.notes?.trim() || null,

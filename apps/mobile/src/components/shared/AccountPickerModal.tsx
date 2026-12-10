@@ -44,7 +44,10 @@ export const AccountPickerModal: React.FC<AccountPickerModalProps> = ({
   const handleOpenEdit = (account: AccountDto) => {
     haptics.light();
     setEditingAccount(account);
-    setEditModalVisible(true);
+    onClose();
+    setTimeout(() => {
+      setEditModalVisible(true);
+    }, 150);
   };
 
   const handleCreateNew = () => {
@@ -54,123 +57,125 @@ export const AccountPickerModal: React.FC<AccountPickerModalProps> = ({
   };
 
   return (
-    <ModalSheet
-      visible={visible}
-      onClose={onClose}
-      title="Switch Account"
-      subtitle="Each account operates in strict personal isolation"
-    >
-      <View style={styles.container}>
-        <View style={styles.accountList}>
-          {accounts.map((acc) => {
-            const isSelected = activeWorkspace?.id === acc.id;
-            return (
-              <PressableScale
-                key={acc.id}
-                style={[
-                  styles.accountItem,
-                  {
-                    backgroundColor: isSelected
-                      ? colors.accentSoft
-                      : isDark
-                      ? colors.surfaceSubtle
-                      : colors.surfaceMuted,
-                    borderColor: isSelected ? colors.accent : colors.borderSubtle,
-                  },
-                ]}
-                onPress={() => handleSelectAccount(acc)}
-              >
-                <View
+    <>
+      <ModalSheet
+        visible={visible}
+        onClose={onClose}
+        title="Switch Account"
+        subtitle="Each account operates in strict personal isolation"
+      >
+        <View style={styles.container}>
+          <View style={styles.accountList}>
+            {accounts.map((acc) => {
+              const isSelected = activeWorkspace?.id === acc.id;
+              return (
+                <PressableScale
+                  key={acc.id}
                   style={[
-                    styles.accountIconContainer,
+                    styles.accountItem,
                     {
                       backgroundColor: isSelected
-                        ? colors.accentMuted
-                        : colors.surface,
+                        ? colors.accentSoft
+                        : isDark
+                        ? colors.surfaceSubtle
+                        : colors.surfaceMuted,
+                      borderColor: isSelected ? colors.accent : colors.borderSubtle,
                     },
                   ]}
+                  onPress={() => handleSelectAccount(acc)}
                 >
-                  <Ionicons
-                    name={
-                      (acc.typeName || String(acc.type)).toLowerCase().includes('credit')
-                        ? 'card-outline'
-                        : 'wallet-outline'
-                    }
-                    size={20}
-                    color={isSelected ? colors.accent : colors.textSecondary}
-                  />
-                </View>
-
-                <View style={styles.accountDetails}>
-                  <View style={styles.nameRow}>
-                    <Text
-                      style={[
-                        styles.accountName,
-                        { color: isSelected ? colors.accent : colors.textPrimary },
-                      ]}
-                      numberOfLines={1}
-                    >
-                      {acc.name}
-                    </Text>
-                    {acc.isDefault && (
-                      <Badge label="Default" variant="outline" style={styles.badge} />
-                    )}
-                  </View>
-                  <Text style={[styles.accountType, { color: colors.textMuted }]}>
-                    {acc.typeName || String(acc.type)} • {acc.currency || acc.currencyCode}
-                  </Text>
-                </View>
-
-                <View style={styles.accountBalanceContainer}>
-                  <Text
+                  <View
                     style={[
-                      styles.accountBalance,
-                      { color: isSelected ? colors.accent : colors.textPrimary },
-                    ]}
-                  >
-                    {hideBalance
-                      ? '••••••'
-                      : formatMoney(
-                          acc.currentBalance ?? acc.balance ?? 0,
-                          acc.currency || acc.currencyCode
-                        )}
-                  </Text>
-                  {isSelected && (
-                    <Ionicons
-                      name="checkmark-circle"
-                      size={16}
-                      color={colors.accent}
-                      style={styles.checkIcon}
-                    />
-                  )}
-                  <PressableScale
-                    onPress={() => handleOpenEdit(acc)}
-                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                    style={[
-                      styles.pickerEditBtn,
+                      styles.accountIconContainer,
                       {
-                        backgroundColor: colors.surface,
-                        borderColor: colors.borderSubtle,
+                        backgroundColor: isSelected
+                          ? colors.accentMuted
+                          : colors.surface,
                       },
                     ]}
-                    accessibilityLabel={`Edit ${acc.name}`}
                   >
-                    <Ionicons name="pencil-outline" size={14} color={colors.textSecondary} />
-                  </PressableScale>
-                </View>
-              </PressableScale>
-            );
-          })}
-        </View>
+                    <Ionicons
+                      name={
+                        (acc.typeName || String(acc.type)).toLowerCase().includes('credit')
+                          ? 'card-outline'
+                          : 'wallet-outline'
+                      }
+                      size={20}
+                      color={isSelected ? colors.accent : colors.textSecondary}
+                    />
+                  </View>
 
-        <Button
-          title="Create New Account"
-          variant="secondary"
-          leftIcon="add-outline"
-          onPress={handleCreateNew}
-          style={styles.createButton}
-        />
-      </View>
+                  <View style={styles.accountDetails}>
+                    <View style={styles.nameRow}>
+                      <Text
+                        style={[
+                          styles.accountName,
+                          { color: isSelected ? colors.accent : colors.textPrimary },
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {acc.name}
+                      </Text>
+                      {acc.isDefault && (
+                        <Badge label="Default" variant="outline" style={styles.badge} />
+                      )}
+                    </View>
+                    <Text style={[styles.accountType, { color: colors.textMuted }]}>
+                      {acc.typeName || String(acc.type)} • {acc.currency || acc.currencyCode}
+                    </Text>
+                  </View>
+
+                  <View style={styles.accountBalanceContainer}>
+                    <Text
+                      style={[
+                        styles.accountBalance,
+                        { color: isSelected ? colors.accent : colors.textPrimary },
+                      ]}
+                    >
+                      {hideBalance
+                        ? '••••••'
+                        : formatMoney(
+                            acc.currentBalance ?? acc.balance ?? 0,
+                            acc.currency || acc.currencyCode
+                          )}
+                    </Text>
+                    {isSelected && (
+                      <Ionicons
+                        name="checkmark-circle"
+                        size={16}
+                        color={colors.accent}
+                        style={styles.checkIcon}
+                      />
+                    )}
+                    <TouchableOpacity
+                      onPress={() => handleOpenEdit(acc)}
+                      hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                      style={[
+                        styles.pickerEditBtn,
+                        {
+                          backgroundColor: colors.surface,
+                          borderColor: colors.borderSubtle,
+                        },
+                      ]}
+                      accessibilityLabel={`Edit ${acc.name}`}
+                    >
+                      <Ionicons name="pencil-outline" size={14} color={colors.textSecondary} />
+                    </TouchableOpacity>
+                  </View>
+                </PressableScale>
+              );
+            })}
+          </View>
+
+          <Button
+            title="Create New Account"
+            variant="secondary"
+            leftIcon="add-outline"
+            onPress={handleCreateNew}
+            style={styles.createButton}
+          />
+        </View>
+      </ModalSheet>
 
       <EditAccountModal
         visible={editModalVisible}
@@ -180,7 +185,7 @@ export const AccountPickerModal: React.FC<AccountPickerModalProps> = ({
           setEditingAccount(null);
         }}
       />
-    </ModalSheet>
+    </>
   );
 };
 

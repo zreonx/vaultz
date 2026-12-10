@@ -1,4 +1,5 @@
 import { apiClient } from "./client";
+import { getLocalDateString } from "@/utils/date";
 import {
   LendingRecordResponse,
   LendingStatus,
@@ -102,7 +103,7 @@ export const lendingApi = {
   async recordPayment(id: string, data: RecordLendingPaymentRequest): Promise<void> {
     const payload = {
       amount: data.amount,
-      occurredOn: (data.occurredOn || data.repaymentDate || new Date().toISOString()).split('T')[0],
+      occurredOn: (data.occurredOn || data.repaymentDate || getLocalDateString()).split('T')[0],
       notes: data.notes || null,
       syncAccountBalance: data.syncAccountBalance ?? true,
     };
@@ -124,7 +125,7 @@ export const lendingApi = {
   ): Promise<void> {
     return lendingApi.recordPayment(id, {
       amount: remainingAmount,
-      occurredOn: new Date().toISOString().split('T')[0],
+      occurredOn: getLocalDateString(),
       notes: "Settled in full",
       syncAccountBalance,
     });

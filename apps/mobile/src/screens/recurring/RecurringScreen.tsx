@@ -258,7 +258,7 @@ export const RecurringScreen: React.FC = () => {
     hideBalance ? "••••••" : formatMoney(val, code);
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="Recurring Schedules"
         subtitle={activeWorkspace ? activeWorkspace.name : "All Accounts"}
@@ -536,7 +536,9 @@ export const RecurringScreen: React.FC = () => {
                       haptics.light();
                       setSelectedAccountId(acct.id);
                       if (destinationAccountId === acct.id) {
-                        const other = accounts.find((a) => a.id !== acct.id);
+                        const other = accounts.find(
+                          (a) => a.id !== acct.id && a.currencyCode === acct.currencyCode
+                        );
                         setDestinationAccountId(other?.id || "");
                       }
                     }}

@@ -229,7 +229,7 @@ export const SavingsGoalsScreen: React.FC = () => {
     hideBalance ? "••••••" : formatMoney(amount, code);
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="Savings Goals"
         subtitle={activeWorkspace ? activeWorkspace.name : "All Accounts"}

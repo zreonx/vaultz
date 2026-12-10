@@ -44,7 +44,9 @@ export const SettingsScreen: React.FC = () => {
     refetchAll,
   } = useWorkspace();
   const {
+    pendingQueue,
     pendingCount,
+    failedCount,
     isSyncing,
     isOnline,
     lastSyncAt,
@@ -200,16 +202,8 @@ export const SettingsScreen: React.FC = () => {
         "Partial Sync",
         `${result.synced} synced, ${result.failed} could not sync yet.`
       );
-      void showSyncNotification(
-        "Vaultz Sync Alert",
-        `${result.failed} transaction(s) could not sync with cloud.`
-      );
     } else if (result.synced > 0) {
       Alert.alert("Sync Complete", `${result.synced} offline transaction(s) synced.`);
-      void showSyncNotification(
-        "Vaultz Cloud Sync Complete",
-        `Successfully synced ${result.synced} transaction(s) to cloud.`
-      );
     } else {
       Alert.alert("Up to Date", "Your accounts and transactions are in sync with the cloud.");
       void showSyncNotification(
@@ -220,7 +214,7 @@ export const SettingsScreen: React.FC = () => {
   };
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader title="Settings & Security" showPrivacyToggle={false} />
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -519,8 +513,12 @@ export const SettingsScreen: React.FC = () => {
                     : "Working Offline"}
                 </Text>
                 <Text style={[styles.rowSub, { color: colors.textMuted }]}>
-                  {pendingCount > 0
-                    ? `${pendingCount} offline transaction(s) queued`
+                  {pendingQueue.length > 0
+                    ? failedCount > 0 && pendingCount === 0
+                      ? `${failedCount} transaction(s) failed to sync`
+                      : failedCount > 0
+                      ? `${pendingCount} queued · ${failedCount} failed`
+                      : `${pendingCount} offline transaction(s) queued`
                     : lastSyncAt
                     ? `Last synced ${lastSyncAt.toLocaleTimeString([], {
                         hour: "2-digit",
@@ -530,9 +528,9 @@ export const SettingsScreen: React.FC = () => {
                 </Text>
               </View>
             </View>
-            {pendingCount > 0 ? (
+            {pendingQueue.length > 0 ? (
               <Button
-                title="Sync"
+                title={failedCount > 0 && pendingCount === 0 ? "Retry Sync" : "Sync"}
                 size="sm"
                 isLoading={isSyncing}
                 onPress={handleSyncNow}

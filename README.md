@@ -2,7 +2,7 @@
 
 **Vaultz** is a multi-user Personal Finance Management application for tracking financial accounts, income, expenses, account-to-account transfers, categories, budgets, savings goals, recurring transactions, and financial analytics—with strict user data isolation and exact decimal precision.
 
-> **Current Status:** `v0.1` — Personal Finance Management Platform & Project Foundation.
+> **Current Status:** `v1.0.0` — Multi-User Personal Finance Platform (Web, Mobile, and .NET 10 API).
 
 ---
 
@@ -10,10 +10,11 @@
 
 | Layer | Technologies |
 | :--- | :--- |
-| **Frontend (`apps/web`)** | Next.js (App Router), TypeScript (`strict: true`), Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form, Zod, Vitest |
+| **Web Frontend (`apps/web`)** | Next.js (App Router), TypeScript (`strict: true`), Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form, Zod, Vitest |
+| **Mobile App (`apps/mobile`)** | React Native (Expo SDK 58), TypeScript (`strict: true`), React Navigation, TanStack Query, SecureStore + AsyncStorage, Expo Notifications & Local Auth |
 | **Backend (`apps/api`)** | ASP.NET Core Web API, C# (.NET 10 LTS), Entity Framework Core 10, PostgreSQL (`Npgsql`), FluentValidation, OpenAPI |
-| **Architecture** | Feature-Based Frontend + Vertical Slice & Clean Architecture Backend + Lightweight CQRS (Modular Monolith) |
-| **Infrastructure & Testing** | Docker Compose, PostgreSQL 17, xUnit, `WebApplicationFactory`, Testcontainers, Vitest |
+| **Architecture** | Feature-Based Web + React Native Mobile + Vertical Slice & Clean Architecture Backend + Lightweight CQRS (Modular Monolith) |
+| **Infrastructure & Testing** | Docker Compose, PostgreSQL 17, xUnit, `WebApplicationFactory`, Testcontainers, Vitest, GitHub Actions |
 
 ---
 
@@ -28,6 +29,7 @@ Vaultz/
 │   └── development/                    # Local setup guide and milestone roadmap
 ├── apps/
 │   ├── web/                            # Next.js App Router frontend application
+│   ├── mobile/                         # React Native Expo mobile application (Android / iOS)
 │   └── api/                            # .NET 10 solution (Domain, Application, Infrastructure, Api, Tests)
 ├── infrastructure/
 │   └── docker/                         # Docker Compose PostgreSQL setup & .env.example
@@ -88,6 +90,16 @@ npm install
 npm run dev
 ```
 - **Web App URL:** `http://localhost:3000`
+
+### Step 5: Run or Download the Mobile App (`apps/mobile`)
+To download the standalone Android APK, check the [GitHub Releases](https://github.com/zreonx/vaultz/releases) page (`vaultz-mobile-1.0.0.apk`).
+
+For local development with Expo:
+```powershell
+cd apps/mobile
+npm install
+npm start
+```
 
 ---
 

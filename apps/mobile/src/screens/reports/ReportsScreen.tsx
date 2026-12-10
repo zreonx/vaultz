@@ -143,7 +143,7 @@ export const ReportsScreen: React.FC = () => {
   const netPositive = (report?.netCashFlow ?? 0) >= 0;
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="Reports & Analytics"
         subtitle={`${range.label} · ${effectiveCurrency}`}

@@ -7,7 +7,7 @@ import React, {
   useRef,
 } from 'react';
 import { AppState, AppStateStatus } from 'react-native';
-import { secureStore } from '@/security/secureStore';
+import { localStorage } from '@/storage/localStorage';
 import { transactionsApi, CreateTransactionRequest } from '@/api/transactions';
 import { ApiError, getApiBaseUrl } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
@@ -39,6 +39,8 @@ export interface QueuedTransaction {
 interface OfflineSyncContextValue {
   pendingQueue: QueuedTransaction[];
   pendingCount: number;
+  failedCount: number;
+  syncVersion: number;
   isSyncing: boolean;
   isOnline: boolean | null;
   lastSyncAt: Date | null;
@@ -72,6 +74,7 @@ export const OfflineSyncProvider: React.FC<{
   const [isSyncing, setIsSyncing] = useState<boolean>(false);
   const [isOnline, setIsOnline] = useState<boolean | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<Date | null>(null);
+  const [syncVersion, setSyncVersion] = useState<number>(0);
   const isSyncingRef = useRef(false);
 
   // Clear in-memory queue when user logs out
@@ -86,7 +89,7 @@ export const OfflineSyncProvider: React.FC<{
     let isMounted = true;
     (async () => {
       try {
-        const stored = await secureStore.getItemAsync(STORAGE_KEY);
+        const stored = await localStorage.getItem(STORAGE_KEY);
         if (stored && isMounted) {
           const parsed = JSON.parse(stored) as QueuedTransaction[];
           // Reset any items that were stuck in 'syncing' state
@@ -108,7 +111,7 @@ export const OfflineSyncProvider: React.FC<{
   // Save queue to secure storage whenever it changes
   const persistQueue = async (newQueue: QueuedTransaction[]) => {
     try {
-      await secureStore.setItemAsync(STORAGE_KEY, JSON.stringify(newQueue));
+      await localStorage.setItem(STORAGE_KEY, JSON.stringify(newQueue));
     } catch {
       // Storage save error
     }
@@ -119,13 +122,13 @@ export const OfflineSyncProvider: React.FC<{
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 3000);
-      const res = await fetch(`${getApiBaseUrl()}/api/v1/health`, {
+      const res = await fetch(`${getApiBaseUrl()}/health`, {
         method: 'GET',
         signal: controller.signal,
       }).catch(() => null);
       clearTimeout(timeoutId);
 
-      const online = res !== null && res.status >= 200 && res.status < 500;
+      const online = res !== null && res.ok;
       setIsOnline(online);
       return online;
     } catch {
@@ -143,7 +146,7 @@ export const OfflineSyncProvider: React.FC<{
     // Read latest queue from storage to prevent stale closure
     let currentQueue: QueuedTransaction[] = [];
     try {
-      const stored = await secureStore.getItemAsync(STORAGE_KEY);
+      const stored = await localStorage.getItem(STORAGE_KEY);
       if (stored) {
         currentQueue = JSON.parse(stored);
       }
@@ -230,6 +233,7 @@ export const OfflineSyncProvider: React.FC<{
     setIsSyncing(false);
 
     if (syncedCount > 0) {
+      setSyncVersion((v) => v + 1);
       haptics.success();
       void showSyncNotification(
         'Vaultz Cloud Sync Complete',
@@ -286,7 +290,7 @@ export const OfflineSyncProvider: React.FC<{
   // Clear entire queue
   const clearQueue = useCallback(async (): Promise<void> => {
     setQueue([]);
-    await secureStore.deleteItemAsync(STORAGE_KEY);
+    await localStorage.removeItem(STORAGE_KEY);
   }, []);
 
   // Listen to AppState (when app comes back from background to active, attempt sync)
@@ -319,6 +323,8 @@ export const OfflineSyncProvider: React.FC<{
       value={{
         pendingQueue: queue,
         pendingCount: queue.filter((q) => q.syncStatus !== 'failed').length,
+        failedCount: queue.filter((q) => q.syncStatus === 'failed').length,
+        syncVersion,
         isSyncing,
         isOnline,
         lastSyncAt,

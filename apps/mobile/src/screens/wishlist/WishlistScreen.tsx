@@ -377,7 +377,7 @@ export const WishlistScreen: React.FC = () => {
   const selectedPurchaseAcct = accounts.find((a) => a.id === purchaseAccountId);
 
   return (
-    <ScreenWrapper>
+    <ScreenWrapper includeBottomInset>
       <StackHeader
         title="Wishlist"
         subtitle={activeWorkspace ? activeWorkspace.name : "All Accounts"}
@@ -584,7 +584,14 @@ export const WishlistScreen: React.FC = () => {
 
                   {item.url ? (
                     <TouchableOpacity
-                      onPress={() => void Linking.openURL(item.url!)}
+                      onPress={() => {
+                        void Linking.openURL(item.url!).catch(() => {
+                          Alert.alert(
+                            "Unable to Open Link",
+                            "Could not open this URL on your device."
+                          );
+                        });
+                      }}
                       style={[
                         styles.iconActionBtn,
                         {
