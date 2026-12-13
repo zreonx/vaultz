@@ -258,6 +258,9 @@ export const AccountsScreen: React.FC = () => {
                               : colors.textPrimary,
                           },
                         ]}
+                        numberOfLines={1}
+                        adjustsFontSizeToFit
+                        minimumFontScale={0.75}
                       >
                         {hideBalance
                           ? "••••••"
@@ -338,8 +341,8 @@ export const AccountsScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   scrollContainer: {
-    padding: 14,
-    paddingBottom: spacing.xxl * 2,
+    padding: 16,
+    paddingBottom: 48,
   },
   introContainer: {
     marginBottom: 12,
@@ -369,11 +372,11 @@ const styles = StyleSheet.create({
     marginBottom: 12,
   },
   cardPressable: {
-    marginBottom: 10,
+    marginBottom: 12,
   },
   accountCard: {
-    padding: 14,
-    borderRadius: 14,
+    padding: 16,
+    borderRadius: 16,
   },
   cardHeader: {
     flexDirection: "row",
@@ -383,11 +386,12 @@ const styles = StyleSheet.create({
   cardTopRight: {
     flexDirection: "row",
     alignItems: "center",
+    flexShrink: 0,
     gap: spacing.xs + 2,
   },
   editIconBtn: {
-    width: 40,
-    height: 40,
+    width: 36,
+    height: 36,
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
@@ -397,7 +401,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
-    marginRight: spacing.sm,
+    minWidth: 0,
+    marginRight: 10,
   },
   iconBadge: {
     width: 44,
@@ -409,6 +414,7 @@ const styles = StyleSheet.create({
   },
   accountTextGroup: {
     flex: 1,
+    minWidth: 0,
   },
   nameRow: {
     flexDirection: "row",

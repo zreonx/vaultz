@@ -13,7 +13,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
 import { ScreenWrapper } from "@/components/ui/ScreenWrapper";
 import { Card } from "@/components/ui/Card";
-import { Button } from "@/components/ui/Button";
 import { StackHeader } from "@/components/shared/StackHeader";
 import { notificationsApi } from "@/api/notifications";
 import { useWorkspace } from "@/context/WorkspaceContext";
@@ -181,6 +180,7 @@ export const NotificationsScreen: React.FC = () => {
               void loadNotifications();
             }}
             tintColor={colors.accent}
+            colors={[colors.accent]}
           />
         }
       >
@@ -211,68 +211,73 @@ export const NotificationsScreen: React.FC = () => {
               <Text style={[styles.countHint, { color: colors.textMuted }]}>
                 {items.length} notification{items.length === 1 ? "" : "s"}
               </Text>
-              <Button
-                title="Clear All"
-                variant="ghost"
-                size="sm"
+              <TouchableOpacity
                 onPress={confirmClearAll}
-                textStyle={{ color: colors.danger }}
-              />
+                style={styles.clearAllBtn}
+                hitSlop={{ top: 8, bottom: 8, left: 10, right: 8 }}
+                accessibilityLabel="Clear all notifications"
+              >
+                <Text style={[styles.clearAllText, { color: colors.danger }]}>
+                  Clear All
+                </Text>
+              </TouchableOpacity>
             </View>
 
-            {items.map((item) => {
-              const vis = getVisuals(item.type);
-              return (
-                <Card
-                  key={item.id}
-                  onPress={() => handleMarkRead(item)}
-                  style={[
-                    styles.card,
-                    !item.isRead && { borderColor: colors.accent },
-                  ]}
-                >
-                  <View style={styles.cardRow}>
-                    <View style={[styles.iconBox, { backgroundColor: vis.bg }]}>
-                      <Ionicons name={vis.icon} size={18} color={vis.fg} />
-                    </View>
-
-                    <View style={{ flex: 1 }}>
-                      <View style={styles.titleRow}>
-                        <Text
-                          style={[
-                            styles.title,
-                            { color: colors.textPrimary },
-                            !item.isRead && { fontWeight: "700" },
-                          ]}
-                        >
-                          {item.title}
-                        </Text>
-                        {!item.isRead ? (
-                          <View
-                            style={[styles.unreadDot, { backgroundColor: colors.accent }]}
-                          />
-                        ) : null}
+            <View style={styles.listContainer}>
+              {items.map((item) => {
+                const vis = getVisuals(item.type);
+                return (
+                  <Card
+                    key={item.id}
+                    accentFragment={!item.isRead}
+                    onPress={() => handleMarkRead(item)}
+                  >
+                    <View style={styles.cardRow}>
+                      <View style={[styles.iconBox, { backgroundColor: vis.bg }]}>
+                        <Ionicons name={vis.icon} size={19} color={vis.fg} />
                       </View>
-                      <Text style={[styles.message, { color: colors.textSecondary }]}>
-                        {item.message}
-                      </Text>
-                      <Text style={[styles.timestamp, { color: colors.textMuted }]}>
-                        {formatTimestamp(item.createdAtUtc)}
-                      </Text>
-                    </View>
 
-                    <TouchableOpacity
-                      onPress={() => handleDeleteItem(item.id)}
-                      style={styles.deleteBtn}
-                      hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-                      accessibilityLabel="Delete notification"
-                    >
-                      <Ionicons name="close" size={18} color={colors.textMuted} />
-                    </TouchableOpacity>
-                  </View>
-                </Card>
-              );
-            })}
+                      <View style={styles.contentCol}>
+                        <View style={styles.titleRow}>
+                          <Text
+                            style={[
+                              styles.title,
+                              { color: colors.textPrimary },
+                              !item.isRead && { fontWeight: "700" },
+                            ]}
+                          >
+                            {item.title}
+                          </Text>
+                          <TouchableOpacity
+                            onPress={() => handleDeleteItem(item.id)}
+                            style={styles.deleteBtn}
+                            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            accessibilityLabel="Delete notification"
+                          >
+                            <Ionicons name="close" size={17} color={colors.textMuted} />
+                          </TouchableOpacity>
+                        </View>
+
+                        <Text style={[styles.message, { color: colors.textSecondary }]}>
+                          {item.message}
+                        </Text>
+
+                        <View style={styles.metaRow}>
+                          {!item.isRead ? (
+                            <View
+                              style={[styles.unreadDot, { backgroundColor: colors.accent }]}
+                            />
+                          ) : null}
+                          <Text style={[styles.timestamp, { color: colors.textMuted }]}>
+                            {formatTimestamp(item.createdAtUtc)}
+                          </Text>
+                        </View>
+                      </View>
+                    </View>
+                  </Card>
+                );
+              })}
+            </View>
           </>
         )}
         </View>
@@ -283,11 +288,11 @@ export const NotificationsScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   scrollContent: {
-    paddingBottom: spacing.huge,
+    paddingBottom: 48,
   },
   container: {
-    paddingHorizontal: spacing.base,
-    paddingTop: spacing.md,
+    paddingHorizontal: 16,
+    paddingTop: 16,
   },
   markAllBtn: {
     paddingHorizontal: spacing.md,
@@ -303,9 +308,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   emptyCard: {
+    marginTop: 16,
     alignItems: "center",
-    paddingVertical: spacing.xxl,
-    gap: spacing.sm,
+    paddingVertical: 40,
+    paddingHorizontal: 24,
+    gap: 10,
   },
   emptyIcon: {
     width: 56,
@@ -320,60 +327,89 @@ const styles = StyleSheet.create({
   emptySubtitle: {
     ...typography.body,
     textAlign: "center",
+    lineHeight: 20,
     paddingHorizontal: spacing.md,
   },
   topUtilityRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    marginBottom: spacing.sm,
+    marginBottom: 12,
+    paddingHorizontal: 2,
   },
   countHint: {
     ...typography.caption,
+    fontSize: 12,
+    fontWeight: "600",
+    textTransform: "uppercase",
+    letterSpacing: 0.4,
+  },
+  clearAllBtn: {
+    paddingVertical: 4,
+    paddingLeft: 8,
+  },
+  clearAllText: {
+    ...typography.caption,
+    fontSize: 12.5,
     fontWeight: "600",
   },
-  card: {
-    marginBottom: spacing.sm,
+  listContainer: {
+    gap: 12,
   },
   cardRow: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: spacing.md,
+    gap: 12,
   },
   iconBox: {
-    width: 36,
-    height: 36,
-    borderRadius: radius.md,
+    width: 40,
+    height: 40,
+    borderRadius: 12,
     alignItems: "center",
     justifyContent: "center",
-    marginTop: 2,
+    flexShrink: 0,
+  },
+  contentCol: {
+    flex: 1,
+    minWidth: 0,
   },
   titleRow: {
     flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.xs,
+    alignItems: "flex-start",
+    gap: 8,
   },
   title: {
     ...typography.label,
     flex: 1,
+    fontSize: 14.5,
+    lineHeight: 20,
   },
   unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: 6,
+    height: 6,
+    borderRadius: 3,
   },
   message: {
     ...typography.body,
-    fontSize: 13,
-    marginTop: 2,
+    fontSize: 13.5,
+    lineHeight: 19.5,
+    marginTop: 4,
+  },
+  metaRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    marginTop: 10,
   },
   timestamp: {
     ...typography.caption,
-    marginTop: spacing.xs,
+    fontSize: 11.5,
   },
   deleteBtn: {
-    width: 32,
-    height: 32,
+    width: 28,
+    height: 28,
+    marginTop: -2,
+    marginRight: -4,
     alignItems: "center",
     justifyContent: "center",
   },

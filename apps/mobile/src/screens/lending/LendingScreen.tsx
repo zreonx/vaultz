@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect } from "@react-navigation/native";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -298,10 +299,15 @@ export const LendingScreen: React.FC = () => {
       <View style={styles.container}>
         <View style={styles.summaryRow}>
           <Card accentFragment style={styles.summaryCard}>
-            <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
+            <Text style={[styles.summaryLabel, { color: colors.textMuted }]} numberOfLines={1}>
               OWED TO YOU
             </Text>
-            <Text style={[styles.summaryValue, { color: colors.accent }]}>
+            <Text
+              style={[styles.summaryValue, { color: colors.accent }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.72}
+            >
               {hideBalance
                 ? "••••"
                 : formatMoney(summary?.totalLent ?? 0, currency)}
@@ -309,10 +315,15 @@ export const LendingScreen: React.FC = () => {
           </Card>
 
           <Card style={styles.summaryCard}>
-            <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
+            <Text style={[styles.summaryLabel, { color: colors.textMuted }]} numberOfLines={1}>
               YOU OWE
             </Text>
-            <Text style={[styles.summaryValue, { color: colors.warning }]}>
+            <Text
+              style={[styles.summaryValue, { color: colors.warning }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.72}
+            >
               {hideBalance
                 ? "••••"
                 : formatMoney(summary?.totalBorrowed ?? 0, currency)}
@@ -419,7 +430,6 @@ export const LendingScreen: React.FC = () => {
           style={[
             styles.fab,
             {
-              backgroundColor: colors.accent,
               shadowColor: colors.accent,
             },
           ]}
@@ -429,6 +439,12 @@ export const LendingScreen: React.FC = () => {
           }}
           accessibilityLabel="Add IOU or loan"
         >
+          <LinearGradient
+            colors={colors.accentGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
           <Ionicons name="add" size={26} color={colors.accentForeground} />
         </PressableScale>
       </View>
@@ -471,8 +487,9 @@ const styles = StyleSheet.create({
   },
   summaryCard: {
     flex: 1,
-    padding: spacing.base,
-    borderRadius: radius.xl,
+    minWidth: 0,
+    padding: 14,
+    borderRadius: 16,
   },
   summaryLabel: {
     ...typography.caption,
@@ -515,8 +532,8 @@ const styles = StyleSheet.create({
   },
   itemCard: {
     marginBottom: spacing.md,
-    padding: spacing.base + 2,
-    borderRadius: radius.xl,
+    padding: 16,
+    borderRadius: 16,
   },
   cardHeader: {
     flexDirection: "row",
@@ -526,6 +543,7 @@ const styles = StyleSheet.create({
   },
   nameContainer: {
     flex: 1,
+    minWidth: 0,
     marginRight: spacing.sm,
   },
   headerRightCol: {
@@ -629,9 +647,10 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: spacing.base,
     bottom: spacing.xl,
-    width: 56,
-    height: 56,
-    borderRadius: 18,
+    width: 54,
+    height: 54,
+    borderRadius: 16,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
     shadowOffset: { width: 0, height: 4 },

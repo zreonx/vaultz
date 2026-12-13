@@ -103,8 +103,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minHeight: 54,
+    zIndex: 1,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   backBtn: {
@@ -117,6 +119,7 @@ const styles = StyleSheet.create({
   },
   titleBlock: {
     flex: 1,
+    minWidth: 0,
     marginHorizontal: spacing.md,
   },
   screenTitle: {

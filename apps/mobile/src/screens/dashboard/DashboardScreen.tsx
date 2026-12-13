@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect } from "@react-navigation/native";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useOfflineSync } from "@/context/OfflineSyncContext";
@@ -360,7 +361,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                   style={{ marginVertical: 8, borderRadius: radius.md }}
                 />
               ) : (
-                <Text style={[styles.balanceValue, { color: colors.textPrimary }]}>
+                <Text
+                  style={[styles.balanceValue, { color: colors.textPrimary }]}
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  minimumFontScale={0.7}
+                >
                   {hideBalance ? "••••••••" : formatMoney(balance, currency)}
                 </Text>
               )}
@@ -381,11 +387,19 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                       color={colors.accent}
                     />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.statLabel, { color: colors.textMuted }]}>
-                      Income this month
+                  <View style={styles.statTextWrap}>
+                    <Text
+                      style={[styles.statLabel, { color: colors.textMuted }]}
+                      numberOfLines={1}
+                    >
+                      Income
                     </Text>
-                    <Text style={[styles.statIncome, { color: colors.accent }]}>
+                    <Text
+                      style={[styles.statIncome, { color: colors.accent }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
                       {hideBalance
                         ? "••••"
                         : formatMoney(summary?.monthlyIncome ?? 0, currency)}
@@ -413,11 +427,19 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                       color={colors.danger}
                     />
                   </View>
-                  <View style={{ flex: 1 }}>
-                    <Text style={[styles.statLabel, { color: colors.textMuted }]}>
-                      Spent this month
+                  <View style={styles.statTextWrap}>
+                    <Text
+                      style={[styles.statLabel, { color: colors.textMuted }]}
+                      numberOfLines={1}
+                    >
+                      Spent
                     </Text>
-                    <Text style={[styles.statExpense, { color: colors.danger }]}>
+                    <Text
+                      style={[styles.statExpense, { color: colors.danger }]}
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                    >
                       {hideBalance
                         ? "••••"
                         : formatMoney(summary?.monthlyExpenses ?? 0, currency)}
@@ -449,7 +471,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
               <View
                 style={[
                   styles.actionIconContainer,
-                  { backgroundColor: colors.dangerSoft },
+                  {
+                    backgroundColor: colors.dangerSoft,
+                    borderColor: colors.borderSubtle,
+                  },
                 ]}
               >
                 <Ionicons
@@ -458,7 +483,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                   color={colors.danger}
                 />
               </View>
-              <Text style={[styles.actionText, { color: colors.textPrimary }]}>
+              <Text
+                style={[styles.actionText, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
                 Expense
               </Text>
             </PressableScale>
@@ -470,7 +498,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
               <View
                 style={[
                   styles.actionIconContainer,
-                  { backgroundColor: colors.accentSoft },
+                  {
+                    backgroundColor: colors.accentSoft,
+                    borderColor: colors.borderSubtle,
+                  },
                 ]}
               >
                 <Ionicons
@@ -479,7 +510,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                   color={colors.accent}
                 />
               </View>
-              <Text style={[styles.actionText, { color: colors.textPrimary }]}>
+              <Text
+                style={[styles.actionText, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
                 Income
               </Text>
             </PressableScale>
@@ -491,7 +525,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
               <View
                 style={[
                   styles.actionIconContainer,
-                  { backgroundColor: isDark ? "#192538" : "#EFF6FF" },
+                  {
+                    backgroundColor: isDark ? "#192538" : "#EFF6FF",
+                    borderColor: colors.borderSubtle,
+                  },
                 ]}
               >
                 <Ionicons
@@ -500,7 +537,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                   color={isDark ? "#60A5FA" : "#2563EB"}
                 />
               </View>
-              <Text style={[styles.actionText, { color: colors.textPrimary }]}>
+              <Text
+                style={[styles.actionText, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
                 Transfer
               </Text>
             </PressableScale>
@@ -509,7 +549,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
               <View
                 style={[
                   styles.actionIconContainer,
-                  { backgroundColor: colors.warningSoft },
+                  {
+                    backgroundColor: colors.warningSoft,
+                    borderColor: colors.borderSubtle,
+                  },
                 ]}
               >
                 <Ionicons
@@ -518,7 +561,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                   color={colors.warning}
                 />
               </View>
-              <Text style={[styles.actionText, { color: colors.textPrimary }]}>
+              <Text
+                style={[styles.actionText, { color: colors.textPrimary }]}
+                numberOfLines={1}
+              >
                 IOU / Loan
               </Text>
             </PressableScale>
@@ -709,6 +755,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                         styles.financeMetricLabel,
                         { color: colors.textMuted },
                       ]}
+                      numberOfLines={1}
                     >
                       Vaults
                     </Text>
@@ -718,6 +765,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                         { color: colors.accent },
                       ]}
                       numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.72}
                     >
                       {hideBalance
                         ? "••••"
@@ -739,6 +788,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                         styles.financeMetricLabel,
                         { color: colors.textMuted },
                       ]}
+                      numberOfLines={1}
                     >
                       Budget Left
                     </Text>
@@ -748,6 +798,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                         { color: colors.textPrimary },
                       ]}
                       numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.72}
                     >
                       {hideBalance
                         ? "••••"
@@ -769,6 +821,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                         styles.financeMetricLabel,
                         { color: colors.textMuted },
                       ]}
+                      numberOfLines={1}
                     >
                       Available
                     </Text>
@@ -778,6 +831,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                         { color: colors.warning },
                       ]}
                       numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.72}
                     >
                       {hideBalance
                         ? "••••"
@@ -842,17 +897,24 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                               },
                             ]}
                           >
-                            <View
-                              style={[
-                                styles.sliceFill,
-                                {
-                                  width: `${pct}%`,
-                                  backgroundColor: isDepleted
-                                    ? colors.danger
-                                    : colors.accent,
-                                },
-                              ]}
-                            />
+                            {isDepleted ? (
+                              <View
+                                style={[
+                                  styles.sliceFill,
+                                  {
+                                    width: `${pct}%`,
+                                    backgroundColor: colors.danger,
+                                  },
+                                ]}
+                              />
+                            ) : (
+                              <LinearGradient
+                                colors={colors.accentGradient}
+                                start={{ x: 0, y: 0 }}
+                                end={{ x: 1, y: 0 }}
+                                style={[styles.sliceFill, { width: `${pct}%` }]}
+                              />
+                            )}
                           </View>
                         </View>
                       );
@@ -943,14 +1005,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                             },
                           ]}
                         >
-                          <View
-                            style={[
-                              styles.sliceFill,
-                              {
-                                width: `${pct}%`,
-                                backgroundColor: colors.accent,
-                              },
-                            ]}
+                          <LinearGradient
+                            colors={colors.accentGradient}
+                            start={{ x: 0, y: 0 }}
+                            end={{ x: 1, y: 0 }}
+                            style={[styles.sliceFill, { width: `${pct}%` }]}
                           />
                         </View>
                       </View>
@@ -1248,14 +1307,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
 
 const styles = StyleSheet.create({
   scrollContainer: {
-    paddingHorizontal: 14,
-    paddingTop: 12,
-    paddingBottom: spacing.xxl * 2,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 40,
   },
   balanceCard: {
-    marginBottom: 14,
-    padding: 16,
-    borderRadius: 16,
+    marginBottom: 20,
+    padding: 18,
+    borderRadius: 18,
   },
   balanceHeader: {
     flexDirection: "row",
@@ -1286,9 +1345,14 @@ const styles = StyleSheet.create({
   },
   statItem: {
     flex: 1,
+    minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
+  },
+  statTextWrap: {
+    flex: 1,
+    minWidth: 0,
   },
   statIconBadge: {
     width: 30,
@@ -1320,14 +1384,14 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.sm,
   },
   sectionHeader: {
-    marginBottom: spacing.sm,
+    marginBottom: 10,
   },
   sectionHeaderWithAction: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 6,
-    marginTop: 14,
+    marginBottom: 10,
+    marginTop: 20,
   },
   sectionTitle: {
     ...typography.label,
@@ -1343,24 +1407,26 @@ const styles = StyleSheet.create({
   quickActionsGrid: {
     flexDirection: "row",
     justifyContent: "space-between",
-    gap: spacing.sm,
+    gap: 10,
     paddingHorizontal: 0,
     paddingVertical: 2,
     marginBottom: 4,
   },
   actionBtn: {
     flex: 1,
+    minWidth: 0,
     alignItems: "center",
     paddingVertical: 6,
     borderRadius: radius.lg,
   },
   actionIconContainer: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
+    width: 48,
+    height: 48,
+    borderRadius: 15,
+    borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 5,
+    marginBottom: 6,
   },
   actionText: {
     ...typography.caption,
@@ -1387,8 +1453,8 @@ const styles = StyleSheet.create({
   txRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
   txIconContainer: {
     width: 36,
@@ -1400,6 +1466,7 @@ const styles = StyleSheet.create({
   },
   txDetails: {
     flex: 1,
+    minWidth: 0,
     marginRight: spacing.sm,
   },
   txCategory: {
@@ -1420,6 +1487,7 @@ const styles = StyleSheet.create({
   },
   txAmountContainer: {
     alignItems: "flex-end",
+    flexShrink: 0,
   },
   pendingBadgeRow: {
     flexDirection: "row",
@@ -1518,6 +1586,7 @@ const styles = StyleSheet.create({
   },
   financeMetricCol: {
     flex: 1,
+    minWidth: 0,
   },
   financeMetricDivider: {
     width: StyleSheet.hairlineWidth,

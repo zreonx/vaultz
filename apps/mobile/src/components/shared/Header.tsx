@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { View, Text, StyleSheet, TouchableOpacity } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useOfflineSync } from "@/context/OfflineSyncContext";
@@ -26,8 +27,6 @@ export const Header: React.FC<HeaderProps> = ({
   const navigation = useNavigation<any>();
   const {
     activeWorkspace,
-    hideBalance,
-    toggleHideBalance,
     unreadNotificationsCount,
   } = useWorkspace();
   const { pendingCount, isSyncing, syncQueue } = useOfflineSync();
@@ -44,11 +43,6 @@ export const Header: React.FC<HeaderProps> = ({
         registerTargetRect("workspace_pill", { x, y, width, height });
       }
     });
-  };
-
-  const handleToggleHide = () => {
-    haptics.light();
-    toggleHideBalance();
   };
 
   const getInitials = (email?: string, name?: string) => {
@@ -87,10 +81,8 @@ export const Header: React.FC<HeaderProps> = ({
                 style={[
                   styles.workspacePill,
                   {
-                    backgroundColor: colors.accentSoft,
-                    borderColor: isDark
-                      ? "rgba(56, 184, 142, 0.32)"
-                      : "rgba(29, 122, 92, 0.24)",
+                    backgroundColor: colors.surface,
+                    borderColor: colors.border,
                   },
                 ]}
                 onPress={() => {
@@ -117,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </View>
 
-        {/* Right Side: Pending sync pill + Notifications Bell + Privacy eye + Settings Avatar */}
+        {/* Right Side: Pending sync pill + Notifications Bell + Settings Avatar */}
         <View style={styles.rightContainer}>
           {pendingCount > 0 && (
             <TouchableOpacity
@@ -170,36 +162,21 @@ export const Header: React.FC<HeaderProps> = ({
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={styles.iconButton}
-            onPress={handleToggleHide}
-            accessibilityLabel={hideBalance ? "Show balances" : "Hide balances"}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Ionicons
-              name={hideBalance ? "eye-off-outline" : "eye-outline"}
-              size={20}
-              color={hideBalance ? colors.accent : colors.textSecondary}
-            />
-          </TouchableOpacity>
-
-          <TouchableOpacity
             onPress={() => {
               haptics.light();
               navigation.navigate("Settings");
             }}
             accessibilityLabel="Account settings"
             hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            style={[
-              styles.avatar,
-              {
-                backgroundColor: colors.accentSoft,
-                borderColor: isDark
-                  ? "rgba(56, 184, 142, 0.32)"
-                  : "rgba(29, 122, 92, 0.24)",
-              },
-            ]}
+            style={styles.avatar}
           >
-            <Text style={[styles.avatarText, { color: colors.accent }]}>
+            <LinearGradient
+              colors={colors.accentGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={StyleSheet.absoluteFill}
+            />
+            <Text style={[styles.avatarText, { color: colors.accentForeground }]}>
               {getInitials(user?.email, user?.fullName)}
             </Text>
           </TouchableOpacity>
@@ -225,15 +202,18 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    minHeight: 54,
+    zIndex: 1,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   leftContainer: {
     flexDirection: "row",
     alignItems: "center",
     flex: 1,
-    marginRight: spacing.sm,
+    minWidth: 0,
+    marginRight: 10,
   },
   brandLogo: {
     marginRight: spacing.sm,
@@ -241,6 +221,7 @@ const styles = StyleSheet.create({
   workspacePill: {
     flexDirection: "row",
     alignItems: "center",
+    flexShrink: 1,
     paddingHorizontal: 10,
     paddingVertical: 5,
     minHeight: 34,
@@ -313,8 +294,8 @@ const styles = StyleSheet.create({
   avatar: {
     width: 34,
     height: 34,
-    borderRadius: 9,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 10,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
     marginLeft: 2,

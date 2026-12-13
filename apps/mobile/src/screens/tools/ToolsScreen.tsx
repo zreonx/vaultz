@@ -9,6 +9,7 @@ import {
   Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { StackHeader } from '@/components/shared/StackHeader';
 import { Card } from '@/components/ui/Card';
@@ -682,110 +683,126 @@ export const ToolsScreen: React.FC = () => {
                 </Text>
               </View>
 
-              {/* Keypad Grid — borderless minimalist keys */}
+              {/* Keypad Grid — explicit 4-column rows, zero wrap bugs */}
               <View style={styles.keypadGrid}>
                 {/* Row 1 */}
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: colors.dangerSoft }]}
-                  onPress={handleCalcClear}
-                >
-                  <Text style={[styles.keyText, { color: colors.danger }]}>AC</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
-                  onPress={handleCalcBackspace}
-                >
-                  <Ionicons name="backspace-outline" size={20} color={colors.textPrimary} />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
-                  onPress={handleCalcPercentage}
-                >
-                  <Text style={[styles.keyText, { color: colors.textPrimary }]}>%</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: colors.accentSoft }]}
-                  onPress={() => handleCalcOperator('÷')}
-                >
-                  <Text style={[styles.keyText, { color: colors.accent }]}>÷</Text>
-                </TouchableOpacity>
+                <View style={styles.keypadRow}>
+                  <TouchableOpacity
+                    style={[styles.keyBtn, { backgroundColor: colors.dangerSoft }]}
+                    onPress={handleCalcClear}
+                  >
+                    <Text style={[styles.keyText, { color: colors.danger }]}>AC</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
+                    onPress={handleCalcBackspace}
+                  >
+                    <Ionicons name="backspace-outline" size={20} color={colors.textPrimary} />
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
+                    onPress={handleCalcPercentage}
+                  >
+                    <Text style={[styles.keyText, { color: colors.textPrimary }]}>%</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.keyBtn, { backgroundColor: colors.accentSoft }]}
+                    onPress={() => handleCalcOperator('÷')}
+                  >
+                    <Text style={[styles.keyText, { color: colors.accent }]}>÷</Text>
+                  </TouchableOpacity>
+                </View>
 
                 {/* Row 2 */}
-                {['7', '8', '9'].map((n) => (
+                <View style={styles.keypadRow}>
+                  {['7', '8', '9'].map((n) => (
+                    <TouchableOpacity
+                      key={n}
+                      style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
+                      onPress={() => handleCalcInput(n)}
+                    >
+                      <Text style={[styles.keyText, { color: colors.textPrimary }]}>{n}</Text>
+                    </TouchableOpacity>
+                  ))}
                   <TouchableOpacity
-                    key={n}
-                    style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
-                    onPress={() => handleCalcInput(n)}
+                    style={[styles.keyBtn, { backgroundColor: colors.accentSoft }]}
+                    onPress={() => handleCalcOperator('×')}
                   >
-                    <Text style={[styles.keyText, { color: colors.textPrimary }]}>{n}</Text>
+                    <Text style={[styles.keyText, { color: colors.accent }]}>×</Text>
                   </TouchableOpacity>
-                ))}
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: colors.accentSoft }]}
-                  onPress={() => handleCalcOperator('×')}
-                >
-                  <Text style={[styles.keyText, { color: colors.accent }]}>×</Text>
-                </TouchableOpacity>
+                </View>
 
                 {/* Row 3 */}
-                {['4', '5', '6'].map((n) => (
+                <View style={styles.keypadRow}>
+                  {['4', '5', '6'].map((n) => (
+                    <TouchableOpacity
+                      key={n}
+                      style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
+                      onPress={() => handleCalcInput(n)}
+                    >
+                      <Text style={[styles.keyText, { color: colors.textPrimary }]}>{n}</Text>
+                    </TouchableOpacity>
+                  ))}
                   <TouchableOpacity
-                    key={n}
-                    style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
-                    onPress={() => handleCalcInput(n)}
+                    style={[styles.keyBtn, { backgroundColor: colors.accentSoft }]}
+                    onPress={() => handleCalcOperator('−')}
                   >
-                    <Text style={[styles.keyText, { color: colors.textPrimary }]}>{n}</Text>
+                    <Text style={[styles.keyText, { color: colors.accent }]}>−</Text>
                   </TouchableOpacity>
-                ))}
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: colors.accentSoft }]}
-                  onPress={() => handleCalcOperator('−')}
-                >
-                  <Text style={[styles.keyText, { color: colors.accent }]}>−</Text>
-                </TouchableOpacity>
+                </View>
 
                 {/* Row 4 */}
-                {['1', '2', '3'].map((n) => (
+                <View style={styles.keypadRow}>
+                  {['1', '2', '3'].map((n) => (
+                    <TouchableOpacity
+                      key={n}
+                      style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
+                      onPress={() => handleCalcInput(n)}
+                    >
+                      <Text style={[styles.keyText, { color: colors.textPrimary }]}>{n}</Text>
+                    </TouchableOpacity>
+                  ))}
                   <TouchableOpacity
-                    key={n}
-                    style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
-                    onPress={() => handleCalcInput(n)}
+                    style={[styles.keyBtn, { backgroundColor: colors.accentSoft }]}
+                    onPress={() => handleCalcOperator('+')}
                   >
-                    <Text style={[styles.keyText, { color: colors.textPrimary }]}>{n}</Text>
+                    <Text style={[styles.keyText, { color: colors.accent }]}>+</Text>
                   </TouchableOpacity>
-                ))}
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: colors.accentSoft }]}
-                  onPress={() => handleCalcOperator('+')}
-                >
-                  <Text style={[styles.keyText, { color: colors.accent }]}>+</Text>
-                </TouchableOpacity>
+                </View>
 
                 {/* Row 5 */}
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
-                  onPress={handleCalcNegate}
-                >
-                  <Text style={[styles.keyText, { color: colors.textPrimary }]}>±</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
-                  onPress={() => handleCalcInput('0')}
-                >
-                  <Text style={[styles.keyText, { color: colors.textPrimary }]}>0</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
-                  onPress={() => handleCalcInput('.')}
-                >
-                  <Text style={[styles.keyText, { color: colors.textPrimary }]}>.</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.keyBtn, { backgroundColor: colors.accent }]}
-                  onPress={handleCalcEquals}
-                >
-                  <Text style={[styles.keyText, { color: colors.accentForeground }]}>=</Text>
-                </TouchableOpacity>
+                <View style={styles.keypadRow}>
+                  <TouchableOpacity
+                    style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
+                    onPress={handleCalcNegate}
+                  >
+                    <Text style={[styles.keyText, { color: colors.textPrimary }]}>±</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
+                    onPress={() => handleCalcInput('0')}
+                  >
+                    <Text style={[styles.keyText, { color: colors.textPrimary }]}>0</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.keyBtn, { backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted }]}
+                    onPress={() => handleCalcInput('.')}
+                  >
+                    <Text style={[styles.keyText, { color: colors.textPrimary }]}>.</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.keyBtn}
+                    onPress={handleCalcEquals}
+                  >
+                    <LinearGradient
+                      colors={colors.accentGradient}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
+                    <Text style={[styles.keyText, { color: colors.accentForeground }]}>=</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
             </Card>
 
@@ -1249,17 +1266,19 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   keypadGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: 8,
-    justifyContent: 'space-between',
+  },
+  keypadRow: {
+    flexDirection: 'row',
+    gap: 8,
   },
   keyBtn: {
-    width: '22.5%',
-    height: 52,
-    borderRadius: radius.md,
+    flex: 1,
+    height: 54,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
   keyText: {
     ...typography.title,

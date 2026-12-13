@@ -37,9 +37,8 @@ export function Card({
   };
 
   const getBorderColor = () => {
-    if (variant === "active") return colors.accent;
-    if (accentFragment) {
-      return isDark ? "rgba(56, 184, 142, 0.24)" : "rgba(29, 122, 92, 0.18)";
+    if (variant === "active" || accentFragment) {
+      return isDark ? "rgba(52, 211, 153, 0.24)" : "rgba(15, 138, 108, 0.20)";
     }
     return colors.borderSubtle;
   };
@@ -48,8 +47,8 @@ export function Card({
     backgroundColor: getBackgroundColor(),
     borderColor: getBorderColor(),
     borderWidth: borderless ? 0 : isDark ? StyleSheet.hairlineWidth : 1,
-    borderRadius: 14,
-    padding: 14,
+    borderRadius: 16,
+    padding: 16,
     overflow: accentFragment ? "hidden" : "visible",
     // On dark mode: zero elevation to prevent Android alpha-white surface wash
     // In light mode: minimal soft shadow for crisp tactile boundary

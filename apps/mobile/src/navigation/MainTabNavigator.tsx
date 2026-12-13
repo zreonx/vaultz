@@ -34,6 +34,7 @@ const CleanTabBarButton: React.FC<BottomTabBarButtonProps> = ({
   accessibilityLabel,
   accessibilityState,
   testID,
+  style,
 }) => {
   return (
     <Pressable
@@ -44,6 +45,7 @@ const CleanTabBarButton: React.FC<BottomTabBarButtonProps> = ({
       accessibilityState={accessibilityState}
       testID={testID}
       style={({ pressed }) => [
+        style,
         styles.tabButton,
         pressed ? { opacity: 0.72 } : null,
       ]}
@@ -64,7 +66,7 @@ export const MainTabNavigator: React.FC = () => {
     insets.bottom,
     Platform.OS === 'android' ? 12 : 8
   );
-  const tabHeight = 56 + bottomPadding;
+  const tabHeight = 60 + bottomPadding;
   const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
   useEffect(() => {
@@ -185,12 +187,12 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: 6,
-    paddingBottom: 2,
+    paddingTop: 8,
+    paddingBottom: 4,
     backgroundColor: 'transparent',
   },
   iconContainer: {
-    width: 30,
+    width: 28,
     height: 24,
     alignItems: 'center',
     justifyContent: 'center',
@@ -208,8 +210,9 @@ const styles = StyleSheet.create({
   tabBarLabel: {
     ...typography.caption,
     fontSize: 10.5,
+    lineHeight: 14,
     fontWeight: '600',
     letterSpacing: 0.1,
-    marginTop: 1,
+    marginTop: 0,
   },
 });

@@ -7,6 +7,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/context/ThemeContext";
 import { radii, spacing, typography } from "@/theme/tokens";
 import { PressableScale } from "./PressableScale";
@@ -60,7 +61,7 @@ export function Button({
       case "primary":
       default:
         return {
-          backgroundColor: colors.accent,
+          backgroundColor: "transparent",
         };
     }
   };
@@ -118,6 +119,14 @@ export function Button({
         style,
       ]}
     >
+      {variant === "primary" && (
+        <LinearGradient
+          colors={colors.accentGradient}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      )}
       {isLoading ? (
         <ActivityIndicator
           size="small"
@@ -156,6 +165,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
   },
   disabled: {
     opacity: 0.5,

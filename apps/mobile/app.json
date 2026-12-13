@@ -2,7 +2,7 @@
   "expo": {
     "name": "Vaultz",
     "slug": "vaultz-mobile",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -11,12 +11,12 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.vaultz.mobile",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "backgroundColor": "#0B0F17"
     },
     "android": {
       "package": "com.vaultz.mobile",
-      "versionCode": 1,
+      "versionCode": 2,
       "backgroundColor": "#0B0F17",
       "permissions": [
         "POST_NOTIFICATIONS",

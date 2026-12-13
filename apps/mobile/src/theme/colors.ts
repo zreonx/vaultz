@@ -15,6 +15,10 @@ export interface ThemeColors {
   accentSoft: string;
   accentMuted: string;
   accentForeground: string;
+  accentGradient: readonly [string, string];
+  cardSheenGradient: readonly [string, string, string];
+  cardGlowGradient: readonly [string, string, string];
+  ambientBackdropGradient: readonly [string, string, string];
   danger: string;
   dangerSoft: string;
   warning: string;
@@ -40,16 +44,32 @@ export const lightColors: ThemeColors = {
   textMuted: "#8E8A82",
   textDisabled: "#A8A59E",
 
-  accent: "#1D7A5C", // Refined forest/emerald
-  accentSoft: "#E4F3ED", // Solid calibrated soft tone (matches web --accent-soft)
-  accentMuted: "#E4F3ED",
-  accentForeground: "#FDFCFB",
+  accent: "#0F8A6C",
+  accentSoft: "#E6F7F2",
+  accentMuted: "#E6F7F2",
+  accentForeground: "#FFFFFF",
+  accentGradient: ["#14A882", "#0D7A6B"],
+  cardSheenGradient: [
+    "rgba(16, 185, 129, 0.16)",
+    "rgba(20, 184, 166, 0.07)",
+    "rgba(253, 252, 251, 0)",
+  ],
+  cardGlowGradient: [
+    "rgba(45, 212, 191, 0.11)",
+    "rgba(16, 185, 129, 0.03)",
+    "rgba(253, 252, 251, 0)",
+  ],
+  ambientBackdropGradient: [
+    "rgba(16, 185, 129, 0.15)",
+    "rgba(13, 148, 136, 0.05)",
+    "rgba(246, 245, 242, 0)",
+  ],
 
   danger: "#B43C3C",
-  dangerSoft: "#FBECEC", // Solid calibrated soft tone (matches web --danger-soft)
+  dangerSoft: "#FBECEC",
 
   warning: "#B4690E",
-  warningSoft: "#FBF3E6", // Solid calibrated soft tone (matches web --warning-soft)
+  warningSoft: "#FBF3E6",
 
   white: "#FFFFFF",
   black: "#000000",
@@ -60,11 +80,11 @@ export const darkColors: ThemeColors = {
   background: "#121417",
   surface: "#181B1F",
   surfaceSubtle: "#1B1F24",
-  surfaceMuted: "#1F2328", // Distinct muted surface (matches web --surface-muted)
+  surfaceMuted: "#1F2328",
   surfaceHover: "#272B31",
 
   border: "#272B31",
-  borderSubtle: "#202429", // Delicate hairline divider (matches web --border-subtle)
+  borderSubtle: "#202429",
   borderLight: "#333942",
 
   textPrimary: "#ECEBE6",
@@ -72,16 +92,32 @@ export const darkColors: ThemeColors = {
   textMuted: "#6E6A63",
   textDisabled: "#4E545E",
 
-  accent: "#38B88E", // Calm radiant emerald
-  accentSoft: "#132C24", // Solid calibrated soft tone (matches web --accent-soft)
-  accentMuted: "#132C24",
-  accentForeground: "#101413",
+  accent: "#34D399",
+  accentSoft: "#112E27",
+  accentMuted: "#112E27",
+  accentForeground: "#06211A",
+  accentGradient: ["#34D399", "#14B8A6"],
+  cardSheenGradient: [
+    "rgba(16, 185, 129, 0.26)",
+    "rgba(13, 148, 136, 0.12)",
+    "rgba(24, 27, 31, 0)",
+  ],
+  cardGlowGradient: [
+    "rgba(45, 212, 191, 0.14)",
+    "rgba(16, 185, 129, 0.04)",
+    "rgba(24, 27, 31, 0)",
+  ],
+  ambientBackdropGradient: [
+    "rgba(16, 185, 129, 0.22)",
+    "rgba(13, 148, 136, 0.08)",
+    "rgba(18, 20, 23, 0)",
+  ],
 
   danger: "#E06C6C",
-  dangerSoft: "#2B1919", // Solid calibrated soft tone (matches web --danger-soft)
+  dangerSoft: "#2B1919",
 
   warning: "#D99B43",
-  warningSoft: "#292116", // Solid calibrated soft tone (matches web --warning-soft)
+  warningSoft: "#292116",
 
   white: "#FFFFFF",
   black: "#000000",

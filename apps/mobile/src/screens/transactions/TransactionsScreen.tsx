@@ -11,6 +11,7 @@ import {
   Pressable,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect } from "@react-navigation/native";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useOfflineSync } from "@/context/OfflineSyncContext";
@@ -613,7 +614,6 @@ export const TransactionsScreen: React.FC = () => {
           style={[
             styles.fab,
             {
-              backgroundColor: colors.accent,
               shadowColor: colors.accent,
             },
           ]}
@@ -624,6 +624,12 @@ export const TransactionsScreen: React.FC = () => {
           }}
           accessibilityLabel="Add transaction"
         >
+          <LinearGradient
+            colors={colors.accentGradient}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
           <Ionicons name="add" size={26} color={colors.accentForeground} />
         </PressableScale>
       </View>
@@ -644,8 +650,8 @@ export const TransactionsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 14,
-    paddingTop: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
   searchContainer: {
     flexDirection: "row",
@@ -694,8 +700,8 @@ const styles = StyleSheet.create({
   txRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 11,
-    borderRadius: 12,
+    paddingVertical: 12,
+    borderRadius: 14,
     paddingHorizontal: 14,
     borderWidth: StyleSheet.hairlineWidth,
   },
@@ -712,6 +718,7 @@ const styles = StyleSheet.create({
   },
   txDetails: {
     flex: 1,
+    minWidth: 0,
     marginRight: spacing.sm,
   },
   txCategory: {
@@ -726,6 +733,7 @@ const styles = StyleSheet.create({
   },
   amountContainer: {
     alignItems: "flex-end",
+    flexShrink: 0,
   },
   pendingBadgeRow: {
     flexDirection: "row",
@@ -803,11 +811,12 @@ const styles = StyleSheet.create({
   },
   fab: {
     position: "absolute",
-    right: 14,
-    bottom: 16,
-    width: 52,
-    height: 52,
+    right: 16,
+    bottom: 20,
+    width: 54,
+    height: 54,
     borderRadius: 16,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
     shadowOffset: { width: 0, height: 4 },

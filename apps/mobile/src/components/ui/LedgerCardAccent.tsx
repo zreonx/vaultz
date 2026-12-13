@@ -1,18 +1,14 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import { useTheme } from "@/context/ThemeContext";
 
 /**
- * Architectural top-edge specular highlight and whisper-soft horizon sheen for flagship mobile cards.
- * Pure React Native Views (zero external dependencies) matching Web LedgerCardFragment.
+ * Smooth multi-layered diagonal emerald-to-teal surface gradient for flagship mobile cards.
+ * Zero top-border highlight line so card borders stay completely uniform and clean.
  */
 export function LedgerCardAccent() {
-  const { colors, isDark } = useTheme();
-
-  const emerald = (alpha: number) =>
-    isDark
-      ? `rgba(56, 184, 142, ${alpha})`
-      : `rgba(29, 122, 92, ${alpha})`;
+  const { colors } = useTheme();
 
   return (
     <View
@@ -21,59 +17,21 @@ export function LedgerCardAccent() {
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {/* Ultra-gentle full-width top-horizon fade bands */}
-      <View
-        style={[
-          styles.topGlowOuter,
-          {
-            backgroundColor: emerald(isDark ? 0.045 : 0.025),
-          },
-        ]}
-      />
-      <View
-        style={[
-          styles.topGlowInner,
-          {
-            backgroundColor: emerald(isDark ? 0.04 : 0.02),
-          },
-        ]}
+      <LinearGradient
+        colors={colors.cardSheenGradient}
+        locations={[0, 0.52, 1]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={StyleSheet.absoluteFill}
       />
 
-      {/* Full-width subtle top rim specular highlight */}
-      <View
-        style={[
-          styles.topRim,
-          {
-            backgroundColor: colors.accent,
-            opacity: isDark ? 0.55 : 0.42,
-          },
-        ]}
+      <LinearGradient
+        colors={colors.cardGlowGradient}
+        locations={[0, 0.45, 1]}
+        start={{ x: 1, y: 0 }}
+        end={{ x: 0.15, y: 0.95 }}
+        style={StyleSheet.absoluteFill}
       />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  topGlowOuter: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 44,
-  },
-  topGlowInner: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: 18,
-  },
-  topRim: {
-    position: "absolute",
-    top: 0,
-    left: 16,
-    right: 16,
-    height: 1,
-    borderRadius: 1,
-  },
-});

@@ -129,11 +129,14 @@ export const AccountAllocationsCard: React.FC<AccountAllocationsCardProps> = ({
       {/* Partition Overview Card */}
       <Card variant="surface" accentFragment style={styles.card}>
         <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={[styles.accountLabel, { color: colors.textMuted }]}>
+          <View style={styles.headerLeft}>
+            <Text
+              style={[styles.accountLabel, { color: colors.textMuted }]}
+              numberOfLines={1}
+            >
               {accountName.toUpperCase()} • {currencyCode}
             </Text>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>
+            <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
               Balance Allocation
             </Text>
           </View>
@@ -141,7 +144,10 @@ export const AccountAllocationsCard: React.FC<AccountAllocationsCardProps> = ({
             <Text style={[styles.totalPillLabel, { color: colors.textMuted }]}>
               Total Balance
             </Text>
-            <Text style={[styles.totalPillVal, { color: colors.textPrimary }]}>
+            <Text
+              style={[styles.totalPillVal, { color: colors.textPrimary }]}
+              numberOfLines={1}
+            >
               {hideBalance ? '••••' : formatMoney(accountBalance, currencyCode)}
             </Text>
           </View>
@@ -157,9 +163,16 @@ export const AccountAllocationsCard: React.FC<AccountAllocationsCardProps> = ({
           >
             <View style={styles.metricHeader}>
               <Ionicons name="shield-checkmark-outline" size={13} color={colors.accent} />
-              <Text style={[styles.metricLabel, { color: colors.accent }]}>Vaults</Text>
+              <Text style={[styles.metricLabel, { color: colors.accent }]} numberOfLines={1}>
+                Vaults
+              </Text>
             </View>
-            <Text style={[styles.metricValue, { color: colors.textPrimary }]} numberOfLines={1}>
+            <Text
+              style={[styles.metricValue, { color: colors.textPrimary }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
               {hideBalance ? '••••' : formatMoney(totalAllocatedInVaults, currencyCode)}
             </Text>
           </View>
@@ -172,9 +185,16 @@ export const AccountAllocationsCard: React.FC<AccountAllocationsCardProps> = ({
           >
             <View style={styles.metricHeader}>
               <Ionicons name="pie-chart-outline" size={13} color={planColor} />
-              <Text style={[styles.metricLabel, { color: planColor }]}>Budget Left</Text>
+              <Text style={[styles.metricLabel, { color: planColor }]} numberOfLines={1}>
+                Budget
+              </Text>
             </View>
-            <Text style={[styles.metricValue, { color: colors.textPrimary }]} numberOfLines={1}>
+            <Text
+              style={[styles.metricValue, { color: colors.textPrimary }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
               {hideBalance ? '••••' : formatMoney(activePlanRemaining, currencyCode)}
             </Text>
           </View>
@@ -187,9 +207,16 @@ export const AccountAllocationsCard: React.FC<AccountAllocationsCardProps> = ({
           >
             <View style={styles.metricHeader}>
               <Ionicons name="wallet-outline" size={13} color={colors.warning} />
-              <Text style={[styles.metricLabel, { color: colors.warning }]}>Available</Text>
+              <Text style={[styles.metricLabel, { color: colors.warning }]} numberOfLines={1}>
+                Available
+              </Text>
             </View>
-            <Text style={[styles.metricValue, { color: colors.textPrimary }]} numberOfLines={1}>
+            <Text
+              style={[styles.metricValue, { color: colors.textPrimary }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.7}
+            >
               {hideBalance ? '••••' : formatMoney(unallocatedBalance, currencyCode)}
             </Text>
           </View>
@@ -236,7 +263,7 @@ export const AccountAllocationsCard: React.FC<AccountAllocationsCardProps> = ({
         <View style={styles.sectionHeaderRow}>
           <View style={styles.sectionTitleGroup}>
             <Ionicons name="shield-outline" size={18} color={colors.accent} />
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]} numberOfLines={1}>
               Purpose Vaults
             </Text>
           </View>
@@ -381,7 +408,7 @@ export const AccountAllocationsCard: React.FC<AccountAllocationsCardProps> = ({
         <View style={styles.sectionHeaderRow}>
           <View style={styles.sectionTitleGroup}>
             <Ionicons name="pie-chart-outline" size={18} color={planColor} />
-            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]}>
+            <Text style={[styles.sectionTitle, { color: colors.textPrimary }]} numberOfLines={1}>
               Monthly Budget Plan
             </Text>
           </View>
@@ -1743,7 +1770,7 @@ function SweepPlanModal({
 
 const styles = StyleSheet.create({
   container: {
-    gap: spacing.md,
+    gap: 14,
   },
   loadingCard: {
     paddingVertical: spacing.xl,
@@ -1751,14 +1778,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
-    padding: spacing.base,
-    borderRadius: radius.xl,
+    padding: 16,
+    borderRadius: 16,
   },
   headerRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 12,
     marginBottom: spacing.sm,
+  },
+  headerLeft: {
+    flex: 1,
+    minWidth: 0,
   },
   accountLabel: {
     ...typography.caption,
@@ -1774,6 +1806,7 @@ const styles = StyleSheet.create({
   },
   totalPill: {
     alignItems: 'flex-end',
+    flexShrink: 0,
   },
   totalPillLabel: {
     ...typography.caption,
@@ -1787,13 +1820,14 @@ const styles = StyleSheet.create({
   },
   metricsGrid: {
     flexDirection: 'row',
-    gap: spacing.xs + 2,
+    gap: 8,
     marginTop: spacing.xs,
   },
   metricBox: {
     flex: 1,
-    padding: spacing.sm + 2,
-    borderRadius: radius.md,
+    minWidth: 0,
+    padding: 10,
+    borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
   },
   metricHeader: {
@@ -1824,16 +1858,20 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   sectionCard: {
-    padding: spacing.base,
-    borderRadius: radius.xl,
+    padding: 16,
+    borderRadius: 16,
   },
   sectionHeaderRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
+    gap: 8,
     marginBottom: spacing.sm,
   },
   sectionTitleGroup: {
+    flex: 1,
+    minWidth: 140,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs + 2,

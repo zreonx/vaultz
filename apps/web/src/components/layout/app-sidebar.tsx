@@ -155,7 +155,7 @@ export function AppSidebar() {
                       "border-0 transition-colors shadow-none",
                       isCollapsed
                         ? "mx-auto h-9 w-9 justify-center rounded-lg bg-[var(--accent-soft)]/80 p-0 text-[var(--accent)] hover:bg-[var(--accent-soft)]"
-                        : "h-auto rounded-lg bg-[var(--background)]/70 px-2 py-1.5 hover:bg-[var(--surface-muted)]/80"
+                        : "h-auto rounded-lg bg-transparent px-2 py-1.5 hover:bg-[var(--surface-muted)]/70 data-[state=open]:bg-[var(--surface-muted)]/70"
                     )}
                     tooltip={
                       activeWorkspace

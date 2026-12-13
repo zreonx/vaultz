@@ -273,68 +273,72 @@ export const ReportsScreen: React.FC = () => {
           <>
             {/* 2x2 KPI Summary Grid */}
             <View style={styles.kpiGrid}>
-              <Card style={styles.kpiCard}>
-                <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>INCOME</Text>
-                <Text
-                  style={[
-                    styles.kpiValue,
-                    { color: colors.accent, fontVariant: ["tabular-nums"] },
-                  ]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {fmt(report.totalIncome, reportCurrency)}
-                </Text>
-              </Card>
+              <View style={styles.kpiRow}>
+                <Card style={styles.kpiCard}>
+                  <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>INCOME</Text>
+                  <Text
+                    style={[
+                      styles.kpiValue,
+                      { color: colors.accent, fontVariant: ["tabular-nums"] },
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {fmt(report.totalIncome, reportCurrency)}
+                  </Text>
+                </Card>
 
-              <Card style={styles.kpiCard}>
-                <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>EXPENSE</Text>
-                <Text
-                  style={[
-                    styles.kpiValue,
-                    { color: colors.textPrimary, fontVariant: ["tabular-nums"] },
-                  ]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {fmt(report.totalExpense, reportCurrency)}
-                </Text>
-              </Card>
+                <Card style={styles.kpiCard}>
+                  <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>EXPENSE</Text>
+                  <Text
+                    style={[
+                      styles.kpiValue,
+                      { color: colors.textPrimary, fontVariant: ["tabular-nums"] },
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {fmt(report.totalExpense, reportCurrency)}
+                  </Text>
+                </Card>
+              </View>
 
-              <Card accentFragment style={styles.kpiCard}>
-                <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>NET CASH FLOW</Text>
-                <Text
-                  style={[
-                    styles.kpiValue,
-                    {
-                      color: netPositive ? colors.accent : colors.danger,
-                      fontVariant: ["tabular-nums"],
-                    },
-                  ]}
-                  numberOfLines={1}
-                  adjustsFontSizeToFit
-                >
-                  {hideBalance
-                    ? "••••••"
-                    : `${netPositive ? "+" : ""}${formatMoney(report.netCashFlow, reportCurrency)}`}
-                </Text>
-              </Card>
+              <View style={styles.kpiRow}>
+                <Card accentFragment style={styles.kpiCard}>
+                  <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>NET CASH FLOW</Text>
+                  <Text
+                    style={[
+                      styles.kpiValue,
+                      {
+                        color: netPositive ? colors.accent : colors.danger,
+                        fontVariant: ["tabular-nums"],
+                      },
+                    ]}
+                    numberOfLines={1}
+                    adjustsFontSizeToFit
+                  >
+                    {hideBalance
+                      ? "••••••"
+                      : `${netPositive ? "+" : ""}${formatMoney(report.netCashFlow, reportCurrency)}`}
+                  </Text>
+                </Card>
 
-              <Card style={styles.kpiCard}>
-                <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>SAVINGS RATE</Text>
-                <Text
-                  style={[
-                    styles.kpiValue,
-                    {
-                      color:
-                        report.savingsRatePercent >= 0 ? colors.accent : colors.danger,
-                      fontVariant: ["tabular-nums"],
-                    },
-                  ]}
-                >
-                  {report.savingsRatePercent.toFixed(1)}%
-                </Text>
-              </Card>
+                <Card style={styles.kpiCard}>
+                  <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>SAVINGS RATE</Text>
+                  <Text
+                    style={[
+                      styles.kpiValue,
+                      {
+                        color:
+                          report.savingsRatePercent >= 0 ? colors.accent : colors.danger,
+                        fontVariant: ["tabular-nums"],
+                      },
+                    ]}
+                  >
+                    {report.savingsRatePercent.toFixed(1)}%
+                  </Text>
+                </Card>
+              </View>
             </View>
 
             {/* Excluded Transfers Note */}
@@ -558,15 +562,18 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   kpiGrid: {
+    gap: 10,
+    marginBottom: 14,
+  },
+  kpiRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    gap: spacing.sm,
-    marginBottom: spacing.md,
+    gap: 10,
   },
   kpiCard: {
-    width: "48.8%",
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
+    flex: 1,
+    minWidth: 0,
+    paddingVertical: 14,
+    paddingHorizontal: 14,
   },
   kpiLabel: {
     ...typography.caption,

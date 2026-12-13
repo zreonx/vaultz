@@ -1,6 +1,7 @@
 import React from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenWrapper } from "@/components/ui/ScreenWrapper";
 import { Card } from "@/components/ui/Card";
@@ -116,8 +117,16 @@ export const MoreScreen: React.FC = () => {
           style={styles.profileCard}
         >
           <View style={styles.profileRow}>
-            <View style={[styles.avatar, { backgroundColor: colors.accentSoft, borderColor: colors.accent }]}>
-              <Text style={[styles.avatarText, { color: colors.accent }]}>{initials}</Text>
+            <View style={styles.avatar}>
+              <LinearGradient
+                colors={colors.accentGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+              <Text style={[styles.avatarText, { color: colors.accentForeground }]}>
+                {initials}
+              </Text>
             </View>
             <View style={styles.profileInfo}>
               <Text style={[styles.profileName, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -280,11 +289,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.huge,
   },
   container: {
-    paddingHorizontal: 14,
-    paddingTop: 10,
+    paddingHorizontal: 16,
+    paddingTop: 12,
   },
   profileCard: {
-    marginBottom: 10,
+    marginBottom: 12,
   },
   profileRow: {
     flexDirection: "row",
@@ -294,8 +303,8 @@ const styles = StyleSheet.create({
   avatar: {
     width: 48,
     height: 48,
-    borderRadius: 24,
-    borderWidth: 1,
+    borderRadius: 14,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -321,7 +330,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   activeAccountCard: {
-    marginBottom: 14,
+    marginBottom: 18,
   },
   activeAccountRow: {
     flexDirection: "row",
@@ -331,6 +340,7 @@ const styles = StyleSheet.create({
   },
   activeAccountLeft: {
     flex: 1,
+    minWidth: 0,
   },
   activeAccountKicker: {
     ...typography.caption,
@@ -344,6 +354,7 @@ const styles = StyleSheet.create({
   },
   activeAccountRight: {
     alignItems: "flex-end",
+    flexShrink: 0,
   },
   activeAccountBalance: {
     ...typography.bodyLarge,
@@ -363,15 +374,16 @@ const styles = StyleSheet.create({
   },
   menuCard: {
     padding: 0,
+    borderRadius: 16,
     overflow: "hidden",
-    marginBottom: 14,
+    marginBottom: 18,
   },
   menuRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 11,
-    paddingHorizontal: 14,
-    minHeight: 54,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    minHeight: 56,
     gap: spacing.md,
   },
   iconBox: {
@@ -383,6 +395,7 @@ const styles = StyleSheet.create({
   },
   menuLabels: {
     flex: 1,
+    minWidth: 0,
   },
   menuTitle: {
     ...typography.bodyLarge,
