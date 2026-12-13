@@ -301,7 +301,7 @@ export const ReportsScreen: React.FC = () => {
                 </Text>
               </Card>
 
-              <Card style={styles.kpiCard}>
+              <Card accentFragment style={styles.kpiCard}>
                 <Text style={[styles.kpiLabel, { color: colors.textMuted }]}>NET CASH FLOW</Text>
                 <Text
                   style={[

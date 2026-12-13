@@ -331,7 +331,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
         {/* Balance Card */}
         <FadeInView delay={40} translateY={10}>
           <View ref={balanceCardRef} onLayout={handleBalanceCardLayout}>
-            <Card style={styles.balanceCard}>
+            <Card accentFragment style={styles.balanceCard}>
               <View style={styles.balanceHeader}>
                 <Text style={[styles.balanceLabel, { color: colors.textMuted }]}>
                   {activeWorkspace
@@ -1248,13 +1248,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
 
 const styles = StyleSheet.create({
   scrollContainer: {
-    padding: spacing.base,
+    paddingHorizontal: 14,
+    paddingTop: 12,
     paddingBottom: spacing.xxl * 2,
   },
   balanceCard: {
-    marginBottom: spacing.base + 2,
-    padding: spacing.lg,
-    borderRadius: radius.xl,
+    marginBottom: 14,
+    padding: 16,
+    borderRadius: 16,
   },
   balanceHeader: {
     flexDirection: "row",
@@ -1270,17 +1271,17 @@ const styles = StyleSheet.create({
   },
   balanceValue: {
     ...typography.display,
-    fontSize: 34,
+    fontSize: 30,
     fontWeight: "800",
     letterSpacing: -0.6,
-    marginVertical: 4,
+    marginVertical: 2,
     fontVariant: ["tabular-nums"],
   },
   statsRow: {
     flexDirection: "row",
     alignItems: "center",
-    marginTop: spacing.md,
-    paddingTop: spacing.md,
+    marginTop: 12,
+    paddingTop: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   statItem: {
@@ -1319,14 +1320,14 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.sm,
   },
   sectionHeader: {
-    marginBottom: spacing.xs + 2,
+    marginBottom: spacing.sm,
   },
   sectionHeaderWithAction: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: spacing.xs + 2,
-    marginTop: spacing.base,
+    marginBottom: 6,
+    marginTop: 14,
   },
   sectionTitle: {
     ...typography.label,
@@ -1342,26 +1343,29 @@ const styles = StyleSheet.create({
   quickActionsGrid: {
     flexDirection: "row",
     justifyContent: "space-between",
-    paddingHorizontal: 2,
-    paddingVertical: spacing.xs,
+    gap: spacing.sm,
+    paddingHorizontal: 0,
+    paddingVertical: 2,
+    marginBottom: 4,
   },
   actionBtn: {
     flex: 1,
     alignItems: "center",
-    paddingVertical: spacing.xs,
+    paddingVertical: 6,
+    borderRadius: radius.lg,
   },
   actionIconContainer: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 46,
+    height: 46,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-    marginBottom: 7,
+    marginBottom: 5,
   },
   actionText: {
     ...typography.caption,
     fontWeight: "600",
-    fontSize: 11,
+    fontSize: 12,
     letterSpacing: 0.2,
   },
   emptyCard: {
@@ -1383,8 +1387,8 @@ const styles = StyleSheet.create({
   txRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: spacing.base,
-    paddingVertical: spacing.md,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
   },
   txIconContainer: {
     width: 36,
@@ -1478,10 +1482,10 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 1,
-    minHeight: 46,
-    borderRadius: radius.lg,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    minHeight: 40,
+    borderRadius: 12,
     borderWidth: StyleSheet.hairlineWidth,
   },
   quickLogIconWrap: {
@@ -1503,8 +1507,8 @@ const styles = StyleSheet.create({
     fontVariant: ["tabular-nums"],
   },
   financeCard: {
-    padding: spacing.base,
-    borderRadius: radius.lg,
+    padding: 14,
+    borderRadius: 14,
     borderWidth: StyleSheet.hairlineWidth,
     marginBottom: spacing.xs,
   },

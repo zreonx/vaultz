@@ -31,7 +31,8 @@ import {
 import { useCurrentUser, useLogoutMutation } from "@/hooks/use-auth";
 import { AccountType, type AccountResponse } from "@/types/api";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { HeroAmbientGrid } from "@/components/shared/landing-motion";
+import { VaultzLogo } from "@/components/shared/vaultz-logo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -343,16 +344,13 @@ export default function OnboardingPage() {
   const progressPercent = step === 1 ? 33 : step === 2 ? 66 : 100;
 
   return (
-    <div className="min-h-screen bg-[var(--background)] px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-2xl space-y-6">
+    <div className="relative min-h-screen overflow-x-clip bg-[var(--background)] px-4 py-8 sm:px-6 lg:px-8">
+      <HeroAmbientGrid />
+      <div className="relative z-10 mx-auto max-w-2xl space-y-6">
         {/* Navigation & Brand Header */}
-        <div className="flex items-center justify-between border-b border-[var(--border)] pb-4">
+        <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
           <div className="flex items-center gap-2.5">
-            <Avatar className="h-8 w-8 rounded-lg bg-[var(--accent)]">
-              <AvatarFallback className="rounded-lg bg-[var(--accent)] text-xs font-semibold text-[var(--accent-foreground)]">
-                V
-              </AvatarFallback>
-            </Avatar>
+            <VaultzLogo size={34} />
             <div>
               <span className="text-base font-semibold tracking-tight text-[var(--foreground)]">
                 Vaultz Setup
@@ -478,10 +476,10 @@ export default function OnboardingPage() {
                       key={code}
                       type="button"
                       onClick={() => handleSelectCurrency(code)}
-                      className={`flex flex-col items-start justify-between rounded-lg border p-3 text-left transition-all ${
+                      className={`flex cursor-pointer flex-col items-start justify-between rounded-xl border p-3 text-left transition-all ${
                         isSelected
-                          ? "border-[var(--accent)] bg-[var(--accent)]/10 ring-1 ring-[var(--accent)]"
-                          : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted-foreground)]/40 hover:bg-[var(--accent)]/5"
+                          ? "border-[var(--accent)] bg-[var(--surface)] shadow-xs"
+                          : "border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--border)] hover:bg-[var(--surface-muted)]/40"
                       }`}
                     >
                       <div className="flex w-full items-center justify-between">
@@ -577,10 +575,10 @@ export default function OnboardingPage() {
                         key={opt.type}
                         type="button"
                         onClick={() => setAccountType(opt.type)}
-                        className={`flex flex-col items-start gap-1 rounded-lg border p-2.5 text-left transition-all ${
+                        className={`flex cursor-pointer flex-col items-start gap-1 rounded-xl border p-2.5 text-left transition-all ${
                           isSelected
-                            ? "border-[var(--accent)] bg-[var(--accent)]/10 ring-1 ring-[var(--accent)]"
-                            : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted-foreground)]/40 hover:bg-[var(--accent)]/5"
+                            ? "border-[var(--accent)] bg-[var(--surface)] shadow-xs"
+                            : "border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--border)] hover:bg-[var(--surface-muted)]/40"
                         }`}
                       >
                         <div className="flex w-full items-center justify-between">
@@ -727,10 +725,10 @@ export default function OnboardingPage() {
                         key={cat.name}
                         type="button"
                         onClick={() => toggleCategory(cat.name)}
-                        className={`flex items-center justify-between rounded-lg border p-2.5 text-left transition-all ${
+                        className={`flex cursor-pointer items-center justify-between rounded-xl border p-2.5 text-left transition-all ${
                           isChecked
-                            ? "border-[var(--accent)] bg-[var(--accent)]/10 ring-1 ring-[var(--accent)]"
-                            : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted-foreground)]/40"
+                            ? "border-[var(--accent)] bg-[var(--surface)] shadow-xs"
+                            : "border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--border)]"
                         }`}
                       >
                         <div className="flex items-center gap-2.5">
@@ -770,10 +768,10 @@ export default function OnboardingPage() {
                         key={cat.name}
                         type="button"
                         onClick={() => toggleCategory(cat.name)}
-                        className={`flex items-center justify-between rounded-lg border p-2.5 text-left transition-all ${
+                        className={`flex cursor-pointer items-center justify-between rounded-xl border p-2.5 text-left transition-all ${
                           isChecked
-                            ? "border-[var(--accent)] bg-[var(--accent)]/10 ring-1 ring-[var(--accent)]"
-                            : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted-foreground)]/40"
+                            ? "border-[var(--accent)] bg-[var(--surface)] shadow-xs"
+                            : "border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--border)]"
                         }`}
                       >
                         <div className="flex items-center gap-2.5">

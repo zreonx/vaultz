@@ -10,6 +10,7 @@ import { useCurrentUser } from "@/hooks/use-auth";
 import { useWorkspace } from "@/context/workspace-context";
 import { CategoryType, type CategoryResponse } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { PageHeader } from "@/components/shared/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -185,17 +186,18 @@ export function CategoriesFeatureView() {
   };
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-semibold tracking-tight">Categories</h2>
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {activeWorkspace
+    <div className="space-y-5">
+      <PageHeader
+        title="Categories"
+        contextBadge={activeWorkspace?.name}
+        description={
+          activeWorkspace
             ? `Organize income and expense categories for ${activeWorkspace.name}.`
-            : "Organize your income and expense categories."}
-        </p>
-      </div>
+            : "Organize your income and expense categories."
+        }
+      />
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle>New Category</CardTitle>

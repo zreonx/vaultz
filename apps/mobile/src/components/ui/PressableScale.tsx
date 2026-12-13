@@ -1,6 +1,5 @@
-import React, { useRef } from "react";
+import React from "react";
 import {
-  Animated,
   Pressable,
   PressableProps,
   StyleProp,
@@ -15,55 +14,40 @@ interface PressableScaleProps extends Omit<PressableProps, "style"> {
   children: React.ReactNode;
 }
 
+/**
+ * Calm, minimalist interactive wrapper with crisp opacity feedback and optional haptics.
+ * Intentionally avoids bounce/scale hover animations and Android ripple color washes.
+ */
 export const PressableScale: React.FC<PressableScaleProps> = ({
   children,
   style,
-  activeScale = 0.97,
+  activeScale: _activeScale,
   haptic = true,
   onPress,
   onPressIn,
-  onPressOut,
   disabled,
   ...rest
 }) => {
-  const scaleAnim = useRef(new Animated.Value(1)).current;
-
   const handlePressIn = (e: any) => {
     if (disabled) return;
     if (haptic) {
       haptics.selection();
     }
-    Animated.spring(scaleAnim, {
-      toValue: activeScale,
-      speed: 30,
-      bounciness: 4,
-      useNativeDriver: true,
-    }).start();
     onPressIn?.(e);
-  };
-
-  const handlePressOut = (e: any) => {
-    if (disabled) return;
-    Animated.spring(scaleAnim, {
-      toValue: 1,
-      speed: 24,
-      bounciness: 6,
-      useNativeDriver: true,
-    }).start();
-    onPressOut?.(e);
   };
 
   return (
     <Pressable
       onPress={onPress}
       onPressIn={handlePressIn}
-      onPressOut={handlePressOut}
       disabled={disabled}
+      style={({ pressed }) => [
+        style,
+        pressed && !disabled ? { opacity: 0.78 } : null,
+      ]}
       {...rest}
     >
-      <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, style]}>
-        {children}
-      </Animated.View>
+      {children}
     </Pressable>
   );
 };

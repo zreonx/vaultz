@@ -8,8 +8,7 @@ import { z } from "zod";
 import { AlertCircle, Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { useRegisterMutation } from "@/hooks/use-auth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { VaultzLogo } from "@/components/shared/vaultz-logo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -55,25 +54,18 @@ export default function RegisterPage() {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-md border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm">
+    <Card className="mx-auto w-full max-w-md border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <CardHeader className="space-y-2">
         <div className="flex items-center justify-between">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
           >
-            <Avatar className="h-7 w-7 rounded-lg">
-              <AvatarFallback className="rounded-lg bg-[var(--accent)] text-xs text-[var(--accent-foreground)] font-bold">
-                V
-              </AvatarFallback>
-            </Avatar>
+            <VaultzLogo size={28} />
             <span>Vaultz</span>
           </Link>
-          <Badge variant="default" className="text-[11px] font-medium">
-            Free Account
-          </Badge>
         </div>
-        <CardTitle className="pt-2 text-xl font-bold tracking-tight">
+        <CardTitle className="pt-1 text-xl font-semibold tracking-[-0.02em]">
           Create your Vaultz account
         </CardTitle>
         <CardDescription className="text-xs text-[var(--muted-foreground)] leading-relaxed">
@@ -180,6 +172,18 @@ export default function RegisterPage() {
           >
             {registerMutation.isPending ? "Creating Account…" : "Create Account & Verify"}
           </Button>
+
+          <p className="text-center text-[11px] leading-relaxed text-[var(--muted-foreground)]">
+            By creating an account, you agree to our{" "}
+            <Link href="/terms" className="text-[var(--accent)] hover:underline">
+              Terms of Service
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" className="text-[var(--accent)] hover:underline">
+              Privacy Policy
+            </Link>
+            .
+          </p>
 
           <p className="text-center text-xs text-[var(--muted-foreground)] pt-2">
             Already have an account?{" "}

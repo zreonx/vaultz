@@ -9,6 +9,7 @@ import { useTutorial } from "@/context/TutorialContext";
 import { useTheme } from "@/context/ThemeContext";
 import { AccountPickerModal } from "./AccountPickerModal";
 import { CreateAccountModal } from "./CreateAccountModal";
+import { VaultzLogo } from "./VaultzLogo";
 import { PressableScale } from "@/components/ui/PressableScale";
 import { typography, radius, spacing } from "@/theme/tokens";
 import { haptics } from "@/utils/haptics";
@@ -72,22 +73,24 @@ export const Header: React.FC<HeaderProps> = ({
         style={[
           styles.header,
           {
-            backgroundColor: colors.background,
+            backgroundColor: "transparent",
             borderBottomColor: colors.borderSubtle,
           },
         ]}
       >
         {/* Left Side: App Brand / Title / Account Switcher */}
         <View style={styles.leftContainer}>
-          <Text style={[styles.brandTitle, { color: colors.accent }]}>VAULTZ</Text>
+          <VaultzLogo size={24} style={styles.brandLogo} />
           {showAccountPicker && (
             <View ref={pillRef} onLayout={handlePillLayout}>
               <PressableScale
                 style={[
                   styles.workspacePill,
                   {
-                    backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted,
-                    borderColor: colors.borderSubtle,
+                    backgroundColor: colors.accentSoft,
+                    borderColor: isDark
+                      ? "rgba(56, 184, 142, 0.32)"
+                      : "rgba(29, 122, 92, 0.24)",
                   },
                 ]}
                 onPress={() => {
@@ -103,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   {activeWorkspace?.name || "Select Account"}
                 </Text>
-                <Ionicons name="chevron-down" size={13} color={colors.textSecondary} />
+                <Ionicons name="chevron-down" size={13} color={colors.accent} />
               </PressableScale>
             </View>
           )}
@@ -189,12 +192,14 @@ export const Header: React.FC<HeaderProps> = ({
             style={[
               styles.avatar,
               {
-                backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted,
-                borderColor: colors.borderSubtle,
+                backgroundColor: colors.accentSoft,
+                borderColor: isDark
+                  ? "rgba(56, 184, 142, 0.32)"
+                  : "rgba(29, 122, 92, 0.24)",
               },
             ]}
           >
-            <Text style={[styles.avatarText, { color: colors.textPrimary }]}>
+            <Text style={[styles.avatarText, { color: colors.accent }]}>
               {getInitials(user?.email, user?.fullName)}
             </Text>
           </TouchableOpacity>
@@ -220,8 +225,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: spacing.base,
-    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   leftContainer: {
@@ -230,22 +235,18 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: spacing.sm,
   },
-  brandTitle: {
-    ...typography.label,
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 2,
+  brandLogo: {
     marginRight: spacing.sm,
   },
   workspacePill: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: spacing.sm + 2,
-    paddingVertical: 6,
-    minHeight: 32,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    minHeight: 34,
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
-    maxWidth: 180,
+    maxWidth: 190,
   },
   statusDot: {
     width: 6,
@@ -262,7 +263,7 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     ...typography.title,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "700",
     marginLeft: 2,
     flexShrink: 1,
@@ -270,14 +271,14 @@ const styles = StyleSheet.create({
   rightContainer: {
     flexDirection: "row",
     alignItems: "center",
-    gap: spacing.xs + 2,
+    gap: 2,
   },
   headerSyncPill: {
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 5,
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
   },
@@ -295,8 +296,8 @@ const styles = StyleSheet.create({
   },
   unreadBadge: {
     position: "absolute",
-    top: 3,
-    right: 2,
+    top: 4,
+    right: 3,
     minWidth: 15,
     height: 15,
     borderRadius: 8,
@@ -312,10 +313,11 @@ const styles = StyleSheet.create({
   avatar: {
     width: 34,
     height: 34,
-    borderRadius: 17,
+    borderRadius: 9,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
     justifyContent: "center",
+    marginLeft: 2,
   },
   avatarText: {
     ...typography.caption,

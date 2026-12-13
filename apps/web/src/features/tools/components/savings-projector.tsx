@@ -12,6 +12,7 @@ import {
 import { formatMoney } from "@/lib/utils/currency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LedgerCardFragment } from "@/components/shared/ledger-accent";
 import {
   Card,
   CardContent,
@@ -121,14 +122,14 @@ export function SavingsProjector() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Parameters */}
       <div className="lg:col-span-6 space-y-6">
-        <Card className="border-border/60">
-          <CardHeader className="pb-4 border-b border-border/40">
+        <Card className="border-[var(--border-subtle)]">
+          <CardHeader className="pb-4 border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-500">
-                <PiggyBank className="w-5 h-5" />
+              <div className="p-2 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                <PiggyBank className="w-4 h-4" />
               </div>
               <div>
-                <CardTitle className="text-lg">Growth & Savings Plan</CardTitle>
+                <CardTitle className="text-base">Growth &amp; Savings Plan</CardTitle>
                 <CardDescription className="text-xs">
                   Forecast compound interest for emergency funds or wealth building
                 </CardDescription>
@@ -139,7 +140,7 @@ export function SavingsProjector() {
           <CardContent className="pt-4 space-y-4">
             {/* Currency */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">
+              <Label className="text-xs font-medium text-[var(--muted-foreground)]">
                 Currency
               </Label>
               <SearchableCurrencySelect
@@ -150,15 +151,15 @@ export function SavingsProjector() {
 
             {/* Starting Balance */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground flex items-center justify-between">
+              <Label className="text-xs font-medium text-[var(--muted-foreground)] flex items-center justify-between">
                 <span>Initial Starting Balance</span>
-                <span className="text-muted-foreground/70">
+                <span className="opacity-80 tabular-nums">
                   {formatMoney(initialDeposit, currency)}
                 </span>
               </Label>
               <div className="relative">
-                <div className="absolute left-3 top-2.5 h-4 w-4 flex items-center justify-center text-muted-foreground pointer-events-none">
-                  <CurrencyIcon currency={currency} className="h-4 w-4 text-muted-foreground" />
+                <div className="absolute left-3 top-2.5 h-4 w-4 flex items-center justify-center text-[var(--muted-foreground)] pointer-events-none">
+                  <CurrencyIcon currency={currency} className="h-4 w-4 text-[var(--muted-foreground)]" />
                 </div>
                 <Input
                   type="number"
@@ -174,15 +175,15 @@ export function SavingsProjector() {
 
             {/* Monthly Contribution */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground flex items-center justify-between">
+              <Label className="text-xs font-medium text-[var(--muted-foreground)] flex items-center justify-between">
                 <span>Monthly Recurring Contribution</span>
-                <span className="text-muted-foreground/70">
+                <span className="opacity-80 tabular-nums">
                   {formatMoney(monthlyDeposit, currency)} / mo
                 </span>
               </Label>
               <div className="relative">
-                <div className="absolute left-3 top-2.5 h-4 w-4 flex items-center justify-center text-muted-foreground pointer-events-none">
-                  <CurrencyIcon currency={currency} className="h-4 w-4 text-muted-foreground" />
+                <div className="absolute left-3 top-2.5 h-4 w-4 flex items-center justify-center text-[var(--muted-foreground)] pointer-events-none">
+                  <CurrencyIcon currency={currency} className="h-4 w-4 text-[var(--muted-foreground)]" />
                 </div>
                 <Input
                   type="number"
@@ -200,7 +201,7 @@ export function SavingsProjector() {
                     key={preset}
                     type="button"
                     onClick={() => setMonthlyStr(preset.toString())}
-                    className="text-xs px-2 py-0.5 rounded bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors border border-border/40"
+                    className="cursor-pointer text-xs px-2 py-0.5 rounded-md bg-[var(--background)] hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors border border-[var(--border-subtle)]"
                   >
                     +{preset}
                   </button>
@@ -211,7 +212,7 @@ export function SavingsProjector() {
             {/* Horizon & Expected Return */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">
+                <Label className="text-xs font-medium text-[var(--muted-foreground)]">
                   Time Horizon
                 </Label>
                 <div className="relative">
@@ -224,18 +225,18 @@ export function SavingsProjector() {
                     value={yearsStr}
                     onChange={(e) => setYearsStr(e.target.value)}
                   />
-                  <span className="absolute right-3 top-2.5 text-xs text-muted-foreground pointer-events-none">
+                  <span className="absolute right-3 top-2.5 text-xs text-[var(--muted-foreground)] pointer-events-none">
                     years
                   </span>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">
+                <Label className="text-xs font-medium text-[var(--muted-foreground)]">
                   Estimated Return Rate
                 </Label>
                 <div className="relative">
-                  <Percent className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                  <Percent className="absolute left-3 top-2.5 h-4 w-4 text-[var(--muted-foreground)]" />
                   <Input
                     type="number"
                     min="0"
@@ -262,7 +263,7 @@ export function SavingsProjector() {
                   key={bench.rate}
                   type="button"
                   onClick={() => setReturnRateStr(bench.rate.toString())}
-                  className="text-xs px-2 py-0.5 rounded bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors border border-border/40"
+                  className="cursor-pointer text-xs px-2 py-0.5 rounded-md bg-[var(--background)] hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors border border-[var(--border-subtle)]"
                 >
                   {bench.label}
                 </button>
@@ -274,11 +275,11 @@ export function SavingsProjector() {
 
       {/* Projection Summary & Milestones */}
       <div className="lg:col-span-6 space-y-6">
-        <Card className="border-border/60 bg-gradient-to-b from-card to-muted/20">
-          <CardHeader className="pb-3 border-b border-border/40">
+        <Card className="border-[var(--border-subtle)]">
+          <CardHeader className="pb-3 border-b border-[var(--border-subtle)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-emerald-500" />
+                <TrendingUp className="w-4 h-4 text-[var(--accent)]" />
                 <CardTitle className="text-base">Projected Value in {years} Years</CardTitle>
               </div>
               <Button
@@ -289,7 +290,7 @@ export function SavingsProjector() {
               >
                 {isCopied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -304,24 +305,27 @@ export function SavingsProjector() {
 
           <CardContent className="pt-5 space-y-6">
             {/* Future Balance Hero */}
-            <div className="p-4 rounded-xl bg-emerald-500/5 border border-emerald-500/20 text-center">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <div className="relative overflow-hidden p-4 rounded-xl bg-[var(--background)]/75 border border-[var(--accent)]/20 text-center">
+              <LedgerCardFragment />
+              <div className="relative z-10">
+              <span className="text-xs font-medium text-[var(--muted-foreground)] tracking-wide">
                 Future Portfolio Value
               </span>
-              <div className="text-3xl sm:text-4xl font-bold font-mono text-emerald-500 mt-1">
+              <div className="text-3xl sm:text-4xl font-semibold font-mono tabular-nums text-[var(--accent)] mt-1">
                 {formatMoney(projection.futureValue, currency)}
               </div>
-              <p className="text-xs text-muted-foreground mt-1 flex items-center justify-center gap-1">
-                <ArrowUpRight className="w-3.5 h-3.5 text-emerald-500" />
+              <p className="text-xs text-[var(--muted-foreground)] mt-1 flex items-center justify-center gap-1">
+                <ArrowUpRight className="w-3.5 h-3.5 text-[var(--accent)]" />
                 Includes {formatMoney(projection.totalInterest, currency)} in compound growth
               </p>
+              </div>
             </div>
 
             {/* Split Metrics */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-lg border border-border/40 bg-card">
-                <span className="text-xs text-muted-foreground">Total Contributed</span>
-                <p className="text-lg font-semibold font-mono text-foreground mt-0.5">
+              <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/55">
+                <span className="text-xs text-[var(--muted-foreground)]">Total Contributed</span>
+                <p className="text-lg font-semibold font-mono tabular-nums text-[var(--foreground)] mt-0.5">
                   {formatMoney(projection.totalContributed, currency)}
                 </p>
                 <Badge variant="neutral" className="mt-1 text-[10px] font-mono">
@@ -329,9 +333,9 @@ export function SavingsProjector() {
                 </Badge>
               </div>
 
-              <div className="p-3 rounded-lg border border-border/40 bg-card">
-                <span className="text-xs text-muted-foreground">Total Interest Earned</span>
-                <p className="text-lg font-semibold font-mono text-emerald-500 mt-0.5">
+              <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/55">
+                <span className="text-xs text-[var(--muted-foreground)]">Total Interest Earned</span>
+                <p className="text-lg font-semibold font-mono tabular-nums text-[var(--accent)] mt-0.5">
                   {formatMoney(projection.totalInterest, currency)}
                 </p>
                 <Badge variant="default" className="mt-1 text-[10px] font-mono">
@@ -342,23 +346,23 @@ export function SavingsProjector() {
 
             {/* Visual Balance Bar */}
             <div className="space-y-2">
-              <div className="flex justify-between text-xs text-muted-foreground">
+              <div className="flex justify-between text-xs text-[var(--muted-foreground)]">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-slate-500/75 inline-block" />
                   Your Deposits: {projection.contributionsPercent.toFixed(1)}%
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] inline-block" />
                   Growth: {projection.interestPercent.toFixed(1)}%
                 </span>
               </div>
-              <div className="h-3 w-full bg-muted rounded-full overflow-hidden flex">
+              <div className="h-2.5 w-full bg-[var(--surface-muted)] rounded-full overflow-hidden flex">
                 <div
-                  className="bg-primary h-full transition-all duration-300"
+                  className="bg-slate-500/75 h-full transition-all duration-300"
                   style={{ width: `${projection.contributionsPercent}%` }}
                 />
                 <div
-                  className="bg-emerald-500 h-full transition-all duration-300"
+                  className="bg-[var(--accent)] h-full transition-all duration-300"
                   style={{ width: `${projection.interestPercent}%` }}
                 />
               </div>
@@ -366,25 +370,25 @@ export function SavingsProjector() {
 
             {/* Milestone Breakdown Table */}
             {projection.milestones.length > 0 && (
-              <div className="border border-border/40 rounded-lg overflow-hidden">
-                <div className="bg-muted/40 px-3 py-2 text-xs font-medium text-muted-foreground border-b border-border/40 flex justify-between">
+              <div className="border border-[var(--border-subtle)] rounded-xl overflow-hidden">
+                <div className="bg-[var(--background)]/65 px-3.5 py-2 text-xs font-medium text-[var(--muted-foreground)] border-b border-[var(--border-subtle)] flex justify-between">
                   <span>Year Milestone</span>
                   <span>Portfolio Balance</span>
                 </div>
-                <div className="divide-y divide-border/30 max-h-[160px] overflow-y-auto">
+                <div className="divide-y divide-[var(--border-subtle)] max-h-[160px] overflow-y-auto">
                   {projection.milestones.map((m) => (
                     <div
                       key={m.year}
-                      className="px-3 py-2 text-xs flex justify-between items-center hover:bg-muted/20"
+                      className="px-3.5 py-2 text-xs flex justify-between items-center hover:bg-[var(--surface-muted)]/35"
                     >
-                      <span className="font-medium text-foreground">
+                      <span className="font-medium text-[var(--foreground)]">
                         Year {m.year}
                       </span>
                       <div className="text-right">
-                        <span className="font-mono font-semibold text-foreground">
+                        <span className="font-mono tabular-nums font-semibold text-[var(--foreground)]">
                           {formatMoney(m.balance, currency)}
                         </span>
-                        <span className="text-[10px] text-muted-foreground block">
+                        <span className="text-[10px] text-[var(--muted-foreground)] block">
                           +{formatMoney(m.interest, currency)} interest
                         </span>
                       </div>

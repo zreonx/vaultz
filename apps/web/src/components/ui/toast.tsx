@@ -151,10 +151,10 @@ export function Toaster({
             role="status"
             className={cn(
               "pointer-events-auto flex items-start gap-3 rounded-xl border p-3.5 shadow-lg backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-2",
-              "bg-[var(--card)] text-[var(--foreground)] border-[var(--border)]",
-              isSuccess && "border-[var(--accent)]/40 bg-[var(--surface)]",
-              isError && "border-[var(--danger)]/40 bg-[var(--surface)]",
-              isWarning && "border-amber-500/40 bg-[var(--surface)]"
+              "bg-[var(--surface)] text-[var(--foreground)] border-[var(--border)]",
+              isSuccess && "border-[var(--accent)]/40",
+              isError && "border-[var(--danger)]/40",
+              isWarning && "border-[var(--warning)]/40"
             )}
           >
             <div className="shrink-0 mt-0.5">
@@ -165,7 +165,7 @@ export function Toaster({
                 <AlertCircle className="h-4 w-4 text-[var(--danger)]" />
               )}
               {isWarning && (
-                <AlertTriangle className="h-4 w-4 text-amber-500" />
+                <AlertTriangle className="h-4 w-4 text-[var(--warning)]" />
               )}
               {!isSuccess && !isError && !isWarning && (
                 <Info className="h-4 w-4 text-[var(--muted-foreground)]" />

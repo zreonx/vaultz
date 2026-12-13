@@ -21,6 +21,7 @@ import {
 } from "@/hooks/use-exchange-rates";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LedgerCardFragment } from "@/components/shared/ledger-accent";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
   Card,
@@ -244,8 +245,9 @@ export function CurrencyConverter() {
           </div>
 
           {/* Large Result Callout */}
-          <div className="rounded-2xl border border-[var(--border)] bg-gradient-to-br from-[var(--surface-muted)]/60 to-[var(--surface)] p-5">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="relative overflow-hidden rounded-2xl border border-[var(--accent)]/20 bg-[var(--background)]/65 p-5">
+            <LedgerCardFragment />
+            <div className="relative z-10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="space-y-1">
                 <div className="text-xs text-[var(--muted-foreground)] uppercase font-semibold tracking-wider">
                   Converted Result

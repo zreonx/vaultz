@@ -8,6 +8,7 @@ import {
   TouchableOpacity,
   RefreshControl,
   TextInput,
+  Pressable,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect } from "@react-navigation/native";
@@ -439,37 +440,84 @@ export const TransactionsScreen: React.FC = () => {
         </View>
 
         {/* Filter Tabs */}
-        <View style={styles.filterTabs}>
+        <View
+          style={[
+            styles.filterTabs,
+            {
+              backgroundColor: colors.surfaceMuted,
+              borderColor: colors.borderSubtle,
+            },
+          ]}
+        >
           {FILTER_TABS.map((tab) => {
             const isActive = selectedTab === tab;
+            const activeBg =
+              tab === "Expense"
+                ? colors.dangerSoft
+                : tab === "Income"
+                ? colors.accentSoft
+                : tab === "Transfer"
+                ? isDark
+                  ? "#192538"
+                  : "#EFF6FF"
+                : colors.surface;
+            const activeBorder =
+              tab === "Expense"
+                ? isDark
+                  ? "rgba(224,108,108,0.38)"
+                  : "rgba(180,60,60,0.24)"
+                : tab === "Income"
+                ? isDark
+                  ? "rgba(71,153,128,0.42)"
+                  : "rgba(42,107,88,0.26)"
+                : tab === "Transfer"
+                ? isDark
+                  ? "rgba(96,165,250,0.38)"
+                  : "rgba(37,99,235,0.24)"
+                : colors.border;
+            const activeTint =
+              tab === "Expense"
+                ? colors.danger
+                : tab === "Income"
+                ? colors.accent
+                : tab === "Transfer"
+                ? isDark
+                  ? "#60A5FA"
+                  : "#2563EB"
+                : colors.textPrimary;
+
             return (
-              <PressableScale
+              <Pressable
                 key={tab}
-                style={[
+                style={({ pressed }) => [
                   styles.tabBtn,
-                  {
-                    backgroundColor: isActive
-                      ? colors.accentMuted
-                      : isDark
-                      ? colors.surfaceSubtle
-                      : colors.surfaceMuted,
-                    borderColor: isActive ? colors.accent : colors.borderSubtle,
-                  },
+                  isActive
+                    ? {
+                        backgroundColor: activeBg,
+                        borderColor: activeBorder,
+                      }
+                    : {
+                        backgroundColor: "transparent",
+                        borderColor: "transparent",
+                      },
+                  pressed ? { opacity: 0.75 } : null,
                 ]}
                 onPress={() => handleTabChange(tab)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
               >
                 <Text
                   style={[
                     styles.tabText,
                     {
-                      color: isActive ? colors.accent : colors.textSecondary,
+                      color: isActive ? activeTint : colors.textSecondary,
                       fontWeight: isActive ? "700" : "500",
                     },
                   ]}
                 >
                   {tab}
                 </Text>
-              </PressableScale>
+              </Pressable>
             );
           })}
         </View>
@@ -596,17 +644,17 @@ export const TransactionsScreen: React.FC = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: spacing.base,
-    paddingTop: spacing.sm,
+    paddingHorizontal: 14,
+    paddingTop: 10,
   },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
     borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: radius.md,
+    borderRadius: 10,
     paddingHorizontal: spacing.md,
-    height: 44,
-    marginBottom: spacing.md,
+    height: 42,
+    marginBottom: 10,
   },
   searchIcon: {
     marginRight: spacing.sm,
@@ -619,35 +667,40 @@ const styles = StyleSheet.create({
   },
   filterTabs: {
     flexDirection: "row",
-    gap: spacing.xs,
-    marginBottom: spacing.md,
+    borderRadius: 12,
+    borderWidth: 1,
+    padding: 3,
+    gap: 4,
+    marginBottom: 12,
   },
   tabBtn: {
-    paddingVertical: 7,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
+    flex: 1,
+    minHeight: 34,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 9,
+    borderWidth: 1,
   },
   tabText: {
     ...typography.caption,
-    fontSize: 12,
+    fontSize: 12.5,
   },
   loadingContainer: {
     paddingTop: spacing.xs,
   },
   listContent: {
-    paddingBottom: spacing.xxl * 3,
+    paddingBottom: spacing.xxl * 2.5,
   },
   txRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: spacing.md,
-    borderRadius: radius.lg,
-    paddingHorizontal: spacing.base,
+    paddingVertical: 11,
+    borderRadius: 12,
+    paddingHorizontal: 14,
     borderWidth: StyleSheet.hairlineWidth,
   },
   separator: {
-    height: spacing.sm,
+    height: 8,
   },
   txIconContainer: {
     width: 38,
@@ -750,15 +803,15 @@ const styles = StyleSheet.create({
   },
   fab: {
     position: "absolute",
-    right: spacing.base,
-    bottom: spacing.xxl + spacing.md,
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    right: 14,
+    bottom: 16,
+    width: 52,
+    height: 52,
+    borderRadius: 16,
     alignItems: "center",
     justifyContent: "center",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.28,
     shadowRadius: 8,
     elevation: 6,
   },

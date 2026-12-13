@@ -216,7 +216,7 @@ export const Input: React.FC<InputProps> = ({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    marginBottom: spacing.md,
+    marginBottom: 10,
   },
   label: {
     ...typography.label,
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: spacing.md,
-    minHeight: 48,
+    minHeight: 44,
   },
   inputContainerMultiline: {
     alignItems: 'flex-start',

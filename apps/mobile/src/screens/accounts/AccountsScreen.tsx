@@ -90,18 +90,14 @@ export const AccountsScreen: React.FC = () => {
         <FadeInView delay={30} translateY={10}>
           <View style={styles.introContainer}>
             <View style={styles.introHeaderRow}>
-              <Text style={[styles.introTitle, { color: colors.textPrimary }]}>
-                Financial Accounts
+              <Text style={[styles.introSubtitle, { color: colors.textMuted }]}>
+                Each account operates in isolation. Tap to switch workspace.
               </Text>
               <Badge
                 label={`${accounts.length} ${accounts.length === 1 ? "Account" : "Accounts"}`}
-                variant="outline"
+                variant="success"
               />
             </View>
-            <Text style={[styles.introSubtitle, { color: colors.textMuted }]}>
-              Each account operates in strict isolation. Tap a card to switch your
-              active workspace.
-            </Text>
 
             <View style={styles.topActionRow}>
               {accounts.length > 1 && (
@@ -145,10 +141,11 @@ export const AccountsScreen: React.FC = () => {
                 >
                   <Card
                     variant={isActive ? "active" : "surface"}
+                    accentFragment={isActive}
                     style={[
                       styles.accountCard,
                       isActive && {
-                        backgroundColor: colors.accentSoft,
+                        backgroundColor: colors.surface,
                       },
                     ]}
                   >
@@ -341,46 +338,42 @@ export const AccountsScreen: React.FC = () => {
 
 const styles = StyleSheet.create({
   scrollContainer: {
-    padding: spacing.base,
+    padding: 14,
     paddingBottom: spacing.xxl * 2,
   },
   introContainer: {
-    marginBottom: spacing.base,
+    marginBottom: 12,
   },
   introHeaderRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 4,
-  },
-  introTitle: {
-    ...typography.title,
-    fontSize: 19,
-    fontWeight: "700",
+    gap: spacing.sm,
   },
   introSubtitle: {
     ...typography.caption,
-    lineHeight: 18,
+    flex: 1,
+    lineHeight: 16,
     fontSize: 12,
   },
   topActionRow: {
     flexDirection: "row",
     gap: spacing.sm,
-    marginTop: spacing.md,
+    marginTop: 10,
   },
   topActionBtn: {
     flex: 1,
     minHeight: 40,
   },
   accountsList: {
-    marginBottom: spacing.base,
+    marginBottom: 12,
   },
   cardPressable: {
-    marginBottom: spacing.md,
+    marginBottom: 10,
   },
   accountCard: {
-    padding: spacing.base + 2,
-    borderRadius: radius.xl,
+    padding: 14,
+    borderRadius: 14,
   },
   cardHeader: {
     flexDirection: "row",
@@ -393,8 +386,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs + 2,
   },
   editIconBtn: {
-    width: 36,
-    height: 36,
+    width: 40,
+    height: 40,
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
@@ -438,7 +431,7 @@ const styles = StyleSheet.create({
   },
   balanceDivider: {
     height: StyleSheet.hairlineWidth,
-    marginVertical: spacing.md,
+    marginVertical: 10,
   },
   cardFooter: {
     flexDirection: "row",

@@ -62,7 +62,7 @@ export function SearchableCurrencySelect({
           type="button"
           disabled={disabled}
           className={cn(
-            "flex h-10 w-full items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-10 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3.5 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--accent)]/20 disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           aria-expanded={open}
@@ -141,7 +141,7 @@ export function SearchableCurrencySelect({
                       <span className="font-semibold text-[var(--foreground)]">
                         {code}
                       </span>
-                      <span className="rounded bg-[var(--surface-subtle)] px-1 py-0.5 text-[10px] text-[var(--foreground)] border border-[var(--border)]">
+                      <span className="rounded bg-[var(--surface-muted)] px-1 py-0.5 text-[10px] text-[var(--foreground)] border border-[var(--border-subtle)]">
                         {meta?.symbol ?? code}
                       </span>
                       <span className="truncate text-[11px] text-[var(--muted-foreground)]">

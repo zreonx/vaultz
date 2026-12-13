@@ -6,6 +6,7 @@ import {
   FlatList,
   RefreshControl,
   Alert,
+  Pressable,
   TouchableOpacity,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -296,7 +297,7 @@ export const LendingScreen: React.FC = () => {
 
       <View style={styles.container}>
         <View style={styles.summaryRow}>
-          <Card style={styles.summaryCard}>
+          <Card accentFragment style={styles.summaryCard}>
             <Text style={[styles.summaryLabel, { color: colors.textMuted }]}>
               OWED TO YOU
             </Text>
@@ -319,37 +320,55 @@ export const LendingScreen: React.FC = () => {
           </Card>
         </View>
 
-        <View style={styles.filterTabs}>
+        <View
+          style={[
+            styles.filterTabs,
+            {
+              backgroundColor: colors.surfaceMuted,
+              borderColor: colors.borderSubtle,
+            },
+          ]}
+        >
           {LENDING_TABS.map((tab) => {
             const isActive = selectedTab === tab;
+            const activeTint =
+              tab === "Lent"
+                ? colors.accent
+                : tab === "Borrowed"
+                ? colors.warning
+                : colors.textPrimary;
             return (
-              <PressableScale
+              <Pressable
                 key={tab}
-                style={[
+                style={({ pressed }) => [
                   styles.tabBtn,
-                  {
-                    backgroundColor: isActive
-                      ? colors.accentMuted
-                      : isDark
-                      ? colors.surfaceSubtle
-                      : colors.surfaceMuted,
-                    borderColor: isActive ? colors.accent : colors.borderSubtle,
-                  },
+                  isActive
+                    ? {
+                        backgroundColor: colors.surface,
+                        borderColor: colors.border,
+                      }
+                    : {
+                        backgroundColor: "transparent",
+                        borderColor: "transparent",
+                      },
+                  pressed ? { opacity: 0.75 } : null,
                 ]}
                 onPress={() => handleTabChange(tab)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
               >
                 <Text
                   style={[
                     styles.tabText,
                     {
-                      color: isActive ? colors.accent : colors.textSecondary,
+                      color: isActive ? activeTint : colors.textSecondary,
                       fontWeight: isActive ? "700" : "500",
                     },
                   ]}
                 >
                   {tab}
                 </Text>
-              </PressableScale>
+              </Pressable>
             );
           })}
         </View>
@@ -470,19 +489,23 @@ const styles = StyleSheet.create({
   },
   filterTabs: {
     flexDirection: "row",
-    gap: spacing.xs,
-    marginBottom: spacing.md,
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
+    marginBottom: spacing.base,
   },
   tabBtn: {
-    paddingVertical: 7,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
+    flex: 1,
+    minHeight: 38,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: 10,
+    borderWidth: 1,
   },
   tabText: {
     ...typography.caption,
-    fontSize: 12,
-    fontWeight: "600",
+    fontSize: 12.5,
   },
   loadingContainer: {
     paddingTop: spacing.xs,
@@ -605,14 +628,14 @@ const styles = StyleSheet.create({
   fab: {
     position: "absolute",
     right: spacing.base,
-    bottom: spacing.xxl + spacing.md,
-    width: 54,
-    height: 54,
-    borderRadius: 27,
+    bottom: spacing.xl,
+    width: 56,
+    height: 56,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
     shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
+    shadowOpacity: 0.28,
     shadowRadius: 8,
     elevation: 6,
   },

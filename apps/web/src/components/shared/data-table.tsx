@@ -30,7 +30,7 @@ export function DataTableSearch({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-9 pl-8.5 pr-8 text-xs sm:text-sm bg-[var(--surface)] border-[var(--border)] rounded-lg transition-colors focus:border-[var(--accent)]"
+        className="h-8 pl-8 pr-7 text-xs bg-[var(--surface)] border-[var(--border)] rounded-lg transition-colors focus:border-[var(--accent)]"
       />
       {value && (
         <Button
@@ -111,12 +111,12 @@ export function DataTableShell({
   return (
     <div
       className={cn(
-        "rounded-xl border border-[var(--border)] bg-[var(--card)] shadow-xs overflow-hidden transition-all",
+        "rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] overflow-hidden transition-all",
         className
       )}
     >
       {hasHeader && (
-        <div className="flex flex-col gap-2 p-4 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border)]">
+        <div className="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border-subtle)]">
           <div className="space-y-0.5">
             <div className="flex items-center gap-2">
               {title && (
@@ -163,7 +163,7 @@ export function DataTableShell({
           ))}
         </div>
       ) : isEmpty ? (
-        <div className="p-6">
+        <div className="p-4">
           <Alert variant="muted" className="flex items-center justify-between">
             <div className="flex items-start gap-3">
               {emptyIcon}
@@ -182,7 +182,7 @@ export function DataTableShell({
       )}
 
       {pagination && !isLoading && !isEmpty && (
-        <div className="border-t border-[var(--border)] px-4 py-3 bg-[var(--surface-subtle)]/30">
+        <div className="border-t border-[var(--border-subtle)] px-4 py-2.5 bg-[var(--background)]/50">
           {pagination}
         </div>
       )}

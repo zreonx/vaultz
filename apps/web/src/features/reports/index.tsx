@@ -10,6 +10,8 @@ import { useWorkspace } from "@/context/workspace-context";
 import { useCurrentUser } from "@/hooks/use-auth";
 import type { CashFlowReportResponse } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { LedgerCardFragment } from "@/components/shared/ledger-accent";
+import { PageHeader } from "@/components/shared/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -74,24 +76,24 @@ export function ReportsFeatureView() {
     : `${env.NEXT_PUBLIC_API_BASE_URL}/api/v1/reports/transactions.csv?fromDate=${fromDate}&toDate=${toDate}`;
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">Reports</h2>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {activeWorkspace
-              ? `Cash flow, spending breakdown, and export for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
-              : "Review your income, spending by category, savings rate, and export transactions."}
-          </p>
-        </div>
-
-        <Button asChild variant="outline" size="sm" className="gap-1.5 self-start sm:self-auto">
-          <a href={csvUrl} download="vaultz-transactions.csv">
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </a>
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Reports"
+        contextBadge={activeWorkspace?.name}
+        description={
+          activeWorkspace
+            ? `Cash flow, spending breakdown, and export for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
+            : "Review your income, spending by category, savings rate, and export transactions."
+        }
+        actions={
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <a href={csvUrl} download="vaultz-transactions.csv">
+              <Download className="h-3.5 w-3.5" />
+              Export CSV
+            </a>
+          </Button>
+        }
+      />
 
       <Card>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-3">
@@ -115,7 +117,7 @@ export function ReportsFeatureView() {
           </div>
           <div className="space-y-1.5">
             <Label>Currency</Label>
-            <div className="flex h-9 items-center rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs font-semibold">
+            <div className="flex h-9 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--background)]/65 px-3 text-xs font-semibold tabular-nums">
               {activeCurrencyCode}
             </div>
           </div>
@@ -178,8 +180,9 @@ export function ReportsFeatureView() {
                 </CardTitle>
               </CardHeader>
             </Card>
-            <Card>
-              <CardHeader className="p-5">
+            <Card className="relative overflow-hidden border-[var(--accent)]/20">
+              <LedgerCardFragment />
+              <CardHeader className="relative z-10 p-5">
                 <CardDescription>Net Savings</CardDescription>
                 <CardTitle className="text-xl tabular-nums">
                   {formatMoney(report.netCashFlow, report.currencyCode)}

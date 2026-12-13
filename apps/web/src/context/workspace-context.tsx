@@ -728,7 +728,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1.5 min-w-0">
                   <Label>From Account</Label>
-                  <div className="flex h-10 items-center justify-between rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-xs">
+                  <div className="flex h-10 items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/65 px-3 text-xs">
                     <span className="truncate font-semibold text-[var(--foreground)]">
                       {fromWorkspace?.name} ({fromWorkspace?.currencyCode})
                     </span>
@@ -772,7 +772,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
                     {fromWorkspace ? `(${fromWorkspace.currencyCode})` : ""}
                   </Label>
                   <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--muted-foreground)]">
                       <CurrencyIcon
                         currency={fromWorkspace?.currencyCode ?? "USD"}
                         className="h-4 w-4"
@@ -880,8 +880,8 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
               </div>
 
               {toWorkspace && (
-                <div className="rounded-xl border-2 border-primary/50 bg-primary/10 p-3 space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-primary">
+                <div className="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-3 space-y-1">
+                  <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--accent)]">
                     <span>Destination Account</span>
                     <Badge variant="default" className="font-mono text-[10px]">
                       {toWorkspace.currencyCode}
@@ -1093,7 +1093,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
               </div>
 
               {deletingWorkspace && (
-                <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 text-xs space-y-1">
+                <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/65 p-3 text-xs space-y-1">
                   <div className="flex justify-between">
                     <span className="text-[var(--muted-foreground)]">Account Name:</span>
                     <span className="font-semibold text-[var(--foreground)]">{deletingWorkspace.name}</span>

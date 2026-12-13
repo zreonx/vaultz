@@ -106,7 +106,7 @@ export const MonthlyFinanceScreen: React.FC<MonthlyFinanceScreenProps> = ({
 
 const styles = StyleSheet.create({
   scrollContent: {
-    padding: spacing.base,
+    padding: 14,
     paddingBottom: spacing.xxl * 2,
   },
   emptyCard: {

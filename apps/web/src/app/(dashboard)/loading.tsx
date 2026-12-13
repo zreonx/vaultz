@@ -20,7 +20,7 @@ export default function DashboardLoading() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 space-y-3"
+            className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 space-y-3"
           >
             <div className="flex items-center justify-between">
               <Skeleton className="h-3.5 w-24" />
@@ -33,8 +33,8 @@ export default function DashboardLoading() {
       </div>
 
       {/* Main Content / Table Shell Skeleton */}
-      <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 space-y-4">
-        <div className="flex items-center justify-between pb-2 border-b border-[var(--border)]">
+      <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 space-y-4">
+        <div className="flex items-center justify-between pb-2 border-b border-[var(--border-subtle)]">
           <Skeleton className="h-5 w-48" />
           <Skeleton className="h-4 w-20" />
         </div>

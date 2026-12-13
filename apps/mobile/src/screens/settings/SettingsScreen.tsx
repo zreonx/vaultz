@@ -1,6 +1,7 @@
 import React, { useCallback, useState } from "react";
 import {
   Alert,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
@@ -274,7 +275,7 @@ export const SettingsScreen: React.FC = () => {
             <View
               style={[
                 styles.themeSegment,
-                { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
+                { backgroundColor: colors.surfaceMuted, borderColor: colors.borderSubtle },
               ]}
             >
               {(["light", "dark", "system"] as ThemeMode[]).map((mode) => {
@@ -282,23 +283,37 @@ export const SettingsScreen: React.FC = () => {
                 const label =
                   mode === "light" ? "Light" : mode === "dark" ? "Dark" : "System";
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     key={mode}
                     onPress={() => void setThemeMode(mode)}
-                    style={[
+                    style={({ pressed }) => [
                       styles.themeBtn,
-                      active && { backgroundColor: colors.surface },
+                      active
+                        ? {
+                            backgroundColor: colors.surface,
+                            borderColor: colors.border,
+                          }
+                        : {
+                            backgroundColor: "transparent",
+                            borderColor: "transparent",
+                          },
+                      pressed ? { opacity: 0.75 } : null,
                     ]}
+                    accessibilityRole="tab"
+                    accessibilityState={{ selected: active }}
                   >
                     <Text
                       style={[
                         styles.themeBtnText,
-                        { color: active ? colors.textPrimary : colors.textMuted },
+                        {
+                          color: active ? colors.textPrimary : colors.textSecondary,
+                          fontWeight: active ? "700" : "500",
+                        },
                       ]}
                     >
                       {label}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               })}
             </View>
@@ -733,21 +748,22 @@ const styles = StyleSheet.create({
   },
   themeSegment: {
     flexDirection: "row",
-    borderRadius: radius.md,
+    borderRadius: 12,
     borderWidth: 1,
-    padding: 3,
+    padding: 4,
+    gap: 4,
   },
   themeBtn: {
     flex: 1,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
+    minHeight: 40,
+    borderRadius: 9,
+    borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
-    minHeight: 36,
   },
   themeBtnText: {
     ...typography.caption,
-    fontWeight: "600",
+    fontSize: 13,
   },
   switchRow: {
     flexDirection: "row",

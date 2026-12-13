@@ -40,9 +40,9 @@ export const lightColors: ThemeColors = {
   textMuted: "#8E8A82",
   textDisabled: "#A8A59E",
 
-  accent: "#2A6B58", // Refined forest/emerald
-  accentSoft: "#EAF2EF", // Solid calibrated soft tone (matches web --accent-soft)
-  accentMuted: "#EAF2EF",
+  accent: "#1D7A5C", // Refined forest/emerald
+  accentSoft: "#E4F3ED", // Solid calibrated soft tone (matches web --accent-soft)
+  accentMuted: "#E4F3ED",
   accentForeground: "#FDFCFB",
 
   danger: "#B43C3C",
@@ -72,9 +72,9 @@ export const darkColors: ThemeColors = {
   textMuted: "#6E6A63",
   textDisabled: "#4E545E",
 
-  accent: "#479980", // Calm radiant emerald
-  accentSoft: "#192924", // Solid calibrated soft tone (matches web --accent-soft)
-  accentMuted: "#192924",
+  accent: "#38B88E", // Calm radiant emerald
+  accentSoft: "#132C24", // Solid calibrated soft tone (matches web --accent-soft)
+  accentMuted: "#132C24",
   accentForeground: "#101413",
 
   danger: "#E06C6C",

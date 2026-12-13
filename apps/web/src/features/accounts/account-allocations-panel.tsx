@@ -7,7 +7,6 @@ import {
   ArrowRightLeft,
   ArrowUpRight,
   CheckCircle2,
-  Layers,
   Percent,
   PieChart,
   Plus,
@@ -42,6 +41,7 @@ import {
 } from "@/hooks/use-account-allocations";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LedgerCardFragment } from "@/components/shared/ledger-accent";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import {
   Card,
@@ -119,8 +119,9 @@ export function AccountAllocationsPanel({
   return (
     <div className="space-y-6 pt-2">
       {/* 2-Tier Allocation Overview Banner */}
-      <Card className="overflow-hidden border-[var(--border)] bg-gradient-to-br from-[var(--card)] via-[var(--card)] to-[var(--muted)]/20 shadow-sm">
-        <CardHeader className="pb-4">
+      <Card className="relative overflow-hidden border-[var(--accent)]/20 bg-[var(--surface)]">
+        <LedgerCardFragment />
+        <CardHeader className="relative z-10 pb-4">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <div className="space-y-1">
               <div className="inline-flex items-center gap-2">
@@ -149,13 +150,13 @@ export function AccountAllocationsPanel({
           </div>
         </CardHeader>
 
-        <CardContent className="space-y-4">
+        <CardContent className="relative z-10 space-y-4">
           {/* 3 Metric Cards */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-3.5 transition-all">
-              <div className="flex items-center justify-between text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/65 p-3.5 transition-all">
+              <div className="flex items-center justify-between text-xs font-medium text-[var(--accent)]">
                 <span className="flex items-center gap-1.5">
-                  <Shield className="h-4 w-4" />
+                  <Shield className="h-3.5 w-3.5" />
                   Purpose Vaults
                 </span>
                 <span className="tabular-nums">
@@ -164,7 +165,7 @@ export function AccountAllocationsPanel({
                     : "0%"}
                 </span>
               </div>
-              <div className="mt-2 text-xl font-bold tabular-nums text-[var(--foreground)]">
+              <div className="mt-2 text-xl font-semibold tabular-nums text-[var(--foreground)]">
                 {formatMoney(totalAllocatedInVaults, currencyCode)}
               </div>
               <p className="mt-1 text-[11px] text-[var(--muted-foreground)]">
@@ -172,19 +173,19 @@ export function AccountAllocationsPanel({
               </p>
             </div>
 
-            <div className="rounded-xl border border-indigo-500/20 bg-indigo-500/5 p-3.5 transition-all">
-              <div className="flex items-center justify-between text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/65 p-3.5 transition-all">
+              <div className="flex items-center justify-between text-xs font-medium text-[var(--foreground)]">
                 <span className="flex items-center gap-1.5">
-                  <Sparkles className="h-4 w-4" />
+                  <Sparkles className="h-3.5 w-3.5 text-[var(--muted-foreground)]" />
                   Budget Allowance
                 </span>
-                <span className="tabular-nums">
+                <span className="tabular-nums text-[var(--muted-foreground)]">
                   {accountBalance > 0
                     ? `${Math.round((activePlanRemaining / accountBalance) * 100)}%`
                     : "0%"}
                 </span>
               </div>
-              <div className="mt-2 text-xl font-bold tabular-nums text-[var(--foreground)]">
+              <div className="mt-2 text-xl font-semibold tabular-nums text-[var(--foreground)]">
                 {formatMoney(activePlanRemaining, currencyCode)}
               </div>
               <p className="mt-1 text-[11px] text-[var(--muted-foreground)]">
@@ -192,10 +193,10 @@ export function AccountAllocationsPanel({
               </p>
             </div>
 
-            <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 p-3.5 transition-all">
-              <div className="flex items-center justify-between text-xs font-semibold text-amber-600 dark:text-amber-400">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/65 p-3.5 transition-all">
+              <div className="flex items-center justify-between text-xs font-medium text-[var(--warning)]">
                 <span className="flex items-center gap-1.5">
-                  <Wallet className="h-4 w-4" />
+                  <Wallet className="h-3.5 w-3.5" />
                   Available Free Cash
                 </span>
                 <span className="tabular-nums">
@@ -204,7 +205,7 @@ export function AccountAllocationsPanel({
                     : "0%"}
                 </span>
               </div>
-              <div className="mt-2 text-xl font-bold tabular-nums text-[var(--foreground)]">
+              <div className="mt-2 text-xl font-semibold tabular-nums text-[var(--foreground)]">
                 {formatMoney(unallocatedBalance, currencyCode)}
               </div>
               <p className="mt-1 text-[11px] text-[var(--muted-foreground)]">
@@ -216,10 +217,10 @@ export function AccountAllocationsPanel({
           {/* Segmented visualizer bar */}
           {accountBalance > 0 && (
             <div className="space-y-1.5">
-              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--muted)] flex">
+              <div className="flex h-2 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
                 <SimpleTooltip content={`Vaults: ${formatMoney(totalAllocatedInVaults, currencyCode)}`}>
                   <div
-                    className="h-full bg-emerald-500 transition-all duration-500 cursor-pointer"
+                    className="h-full cursor-pointer bg-[var(--accent)] transition-all duration-500"
                     style={{
                       width: `${Math.min(100, (totalAllocatedInVaults / accountBalance) * 100)}%`,
                     }}
@@ -227,7 +228,7 @@ export function AccountAllocationsPanel({
                 </SimpleTooltip>
                 <SimpleTooltip content={`Active Plan: ${formatMoney(activePlanRemaining, currencyCode)}`}>
                   <div
-                    className="h-full bg-indigo-500 transition-all duration-500 cursor-pointer"
+                    className="h-full cursor-pointer bg-slate-500/75 transition-all duration-500"
                     style={{
                       width: `${Math.min(100, (activePlanRemaining / accountBalance) * 100)}%`,
                     }}
@@ -235,7 +236,7 @@ export function AccountAllocationsPanel({
                 </SimpleTooltip>
                 <SimpleTooltip content={`Available: ${formatMoney(unallocatedBalance, currencyCode)}`}>
                   <div
-                    className="h-full bg-amber-400 transition-all duration-500 cursor-pointer"
+                    className="h-full cursor-pointer bg-[var(--warning)]/85 transition-all duration-500"
                     style={{
                       width: `${Math.min(100, (unallocatedBalance / accountBalance) * 100)}%`,
                     }}
@@ -243,14 +244,14 @@ export function AccountAllocationsPanel({
                 </SimpleTooltip>
               </div>
               <div className="flex justify-between text-[11px] text-[var(--muted-foreground)]">
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" /> Vaults
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[var(--accent)]" /> Vaults
                 </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-indigo-500" /> Active Plan
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-slate-500/75" /> Active Plan
                 </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2 w-2 rounded-full bg-amber-400" /> Available Free Cash
+                <span className="flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-[var(--warning)]/85" /> Available Free Cash
                 </span>
               </div>
             </div>
@@ -331,7 +332,7 @@ export function AccountAllocationsPanel({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-xs text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
+                            className="h-7 px-2 text-xs text-[var(--accent)] hover:bg-[var(--accent-soft)]"
                             onClick={() => setDepositAlloc(alloc)}
                           >
                             <ArrowDownRight className="h-3.5 w-3.5 mr-1" />
@@ -343,7 +344,7 @@ export function AccountAllocationsPanel({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-7 px-2 text-xs text-amber-600 hover:text-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30"
+                            className="h-7 px-2 text-xs text-[var(--warning)] hover:bg-[var(--warning-soft)]"
                             onClick={() => setWithdrawAlloc(alloc)}
                             disabled={alloc.balance <= 0}
                           >
@@ -356,7 +357,7 @@ export function AccountAllocationsPanel({
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-7 w-7 p-0 text-[var(--muted-foreground)] hover:text-red-500"
+                            className="h-7 w-7 p-0 text-[var(--muted-foreground)] hover:text-[var(--danger)]"
                             onClick={() => {
                               if (confirm(`Delete '${alloc.name}'? Any remaining funds (${formatMoney(alloc.balance, currencyCode)}) will return to your available balance.`)) {
                                 deleteAllocMutation.mutate({ accountId, id: alloc.id });
@@ -390,7 +391,7 @@ export function AccountAllocationsPanel({
           <div className="flex items-center justify-between">
             <div className="space-y-0.5">
               <h3 className="text-base font-semibold tracking-tight flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-indigo-500" />
+                <Sparkles className="h-4 w-4 text-[var(--accent)]" />
                 Monthly Budget Plan
               </h3>
               <p className="text-xs text-[var(--muted-foreground)]">
@@ -405,10 +406,10 @@ export function AccountAllocationsPanel({
                     type="button"
                     size="sm"
                     variant="outline"
-                    className="gap-1.5 text-xs h-8 border-indigo-500/30 text-indigo-600 dark:text-indigo-400"
+                    className="gap-1.5 text-xs h-8"
                     onClick={() => setIsCoverDeficitOpen(true)}
                   >
-                    <ArrowRightLeft className="h-3.5 w-3.5" />
+                    <ArrowRightLeft className="h-3.5 w-3.5 text-[var(--accent)]" />
                     Cover Deficit
                   </Button>
                 </SimpleTooltip>
@@ -417,7 +418,7 @@ export function AccountAllocationsPanel({
                     type="button"
                     size="sm"
                     variant="default"
-                    className="gap-1.5 text-xs h-8 bg-indigo-600 hover:bg-indigo-700 text-white"
+                    className="gap-1.5 text-xs h-8"
                     onClick={() => setIsSweepOpen(true)}
                   >
                     <RefreshCw className="h-3.5 w-3.5" />
@@ -429,7 +430,7 @@ export function AccountAllocationsPanel({
               <Button
                 type="button"
                 size="sm"
-                className="gap-1.5 text-xs h-8 bg-indigo-600 hover:bg-indigo-700 text-white"
+                className="gap-1.5 text-xs h-8"
                 onClick={() => setIsCreatePlanOpen(true)}
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -440,7 +441,7 @@ export function AccountAllocationsPanel({
 
           {!activeBudgetPlan ? (
             <Card className="border-dashed border-[var(--border)] p-6 text-center">
-              <Sparkles className="mx-auto h-8 w-8 text-indigo-400 opacity-60" />
+              <Sparkles className="mx-auto h-7 w-7 text-[var(--accent)] opacity-70" />
               <h4 className="mt-2 text-sm font-semibold">No Active Monthly Plan</h4>
               <p className="mt-1 text-xs text-[var(--muted-foreground)]">
                 Allocate a monthly spending allowance (e.g. 50% Essentials, 30% Wants, 20% Bills) from your available cash.
@@ -448,7 +449,7 @@ export function AccountAllocationsPanel({
               <Button
                 type="button"
                 size="sm"
-                className="mt-4 gap-1.5 text-xs bg-indigo-600 hover:bg-indigo-700 text-white"
+                className="mt-4 gap-1.5 text-xs"
                 onClick={() => setIsCreatePlanOpen(true)}
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -458,12 +459,12 @@ export function AccountAllocationsPanel({
           ) : (
             <div className="space-y-4">
               {/* Plan Header Card */}
-              <Card className="p-4 border-indigo-500/20 bg-indigo-500/5 space-y-3">
+              <Card className="p-4 border-[var(--border-subtle)] bg-[var(--background)]/65 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="flex h-2 w-2 rounded-full bg-indigo-500 animate-pulse" />
-                    <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
-                      Cycle: {activeBudgetPlan.year}-{String(activeBudgetPlan.month).padStart(2, "0")}
+                    <span className="flex h-2 w-2 rounded-full bg-[var(--accent)]" />
+                    <span className="text-xs font-medium tracking-wide text-[var(--accent)]">
+                      Cycle {activeBudgetPlan.year}-{String(activeBudgetPlan.month).padStart(2, "0")}
                     </span>
                     <Badge variant="neutral" className="text-[10px] px-1.5 py-0">
                       Active Allowance
@@ -473,7 +474,7 @@ export function AccountAllocationsPanel({
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="text-xs text-[var(--muted-foreground)] hover:text-red-500 h-7 px-2"
+                    className="text-xs text-[var(--muted-foreground)] hover:text-[var(--danger)] h-7 px-2"
                     onClick={() => {
                       if (confirm("Close this active plan? Unspent funds will safely return to available cash.")) {
                         closePlanMutation.mutate({ accountId, planId: activeBudgetPlan.id });
@@ -523,8 +524,8 @@ export function AccountAllocationsPanel({
                       key={slice.id}
                       className={`p-3.5 border transition-all ${
                         isExhausted
-                          ? "border-red-500/40 bg-red-500/5"
-                          : "border-[var(--border)] hover:border-[var(--border-strong)]"
+                          ? "border-[var(--danger)]/40 bg-[var(--danger-soft)]/50"
+                          : "border-[var(--border-subtle)] hover:border-[var(--border)]"
                       }`}
                     >
                       <div className="flex items-center justify-between text-sm">
@@ -542,8 +543,8 @@ export function AccountAllocationsPanel({
                         </div>
                         <div className="text-right">
                           <span
-                            className={`font-bold tabular-nums text-sm ${
-                              isExhausted ? "text-red-500" : "text-[var(--foreground)]"
+                            className={`font-semibold tabular-nums text-sm ${
+                              isExhausted ? "text-[var(--danger)]" : "text-[var(--foreground)]"
                             }`}
                           >
                             {formatMoney(slice.remainingAmount, currencyCode)}
@@ -562,7 +563,7 @@ export function AccountAllocationsPanel({
                       </div>
 
                       {isExhausted && (
-                        <div className="mt-2 flex items-center justify-between text-[11px] text-red-500 bg-red-500/10 rounded px-2 py-1">
+                        <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--danger)] bg-[var(--danger-soft)] rounded px-2 py-1">
                           <span className="flex items-center gap-1 font-medium">
                             <AlertCircle className="h-3 w-3" />
                             Overdrawn / Exhausted slice
@@ -570,7 +571,7 @@ export function AccountAllocationsPanel({
                           <button
                             type="button"
                             onClick={() => setIsCoverDeficitOpen(true)}
-                            className="underline font-semibold hover:text-red-600 cursor-pointer"
+                            className="underline font-semibold hover:opacity-80 cursor-pointer"
                           >
                             Cover Deficit
                           </button>
@@ -783,7 +784,6 @@ function CreateAllocationDialog({
             <Button
               type="submit"
               disabled={createMutation.isPending || !name.trim()}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {createMutation.isPending ? "Creating..." : "Create Vault"}
             </Button>
@@ -879,7 +879,6 @@ function DepositWithdrawDialog({
             <Button
               type="submit"
               disabled={isPending || !parseFloat(amount) || parseFloat(amount) > maxAmount}
-              className={isDeposit ? "bg-emerald-600 hover:bg-emerald-700 text-white" : ""}
             >
               {isPending ? "Processing..." : isDeposit ? "Confirm Deposit" : "Confirm Withdrawal"}
             </Button>
@@ -891,12 +890,12 @@ function DepositWithdrawDialog({
 }
 
 const SLICE_PALETTE = [
-  { fill: "#6366f1", bg: "bg-indigo-500", border: "border-indigo-500/40", text: "text-indigo-600 dark:text-indigo-400" },
-  { fill: "#8b5cf6", bg: "bg-violet-500", border: "border-violet-500/40", text: "text-violet-600 dark:text-violet-400" },
-  { fill: "#0ea5e9", bg: "bg-sky-500", border: "border-sky-500/40", text: "text-sky-600 dark:text-sky-400" },
-  { fill: "#10b981", bg: "bg-emerald-500", border: "border-emerald-500/40", text: "text-emerald-600 dark:text-emerald-400" },
-  { fill: "#f59e0b", bg: "bg-amber-500", border: "border-amber-500/40", text: "text-amber-600 dark:text-amber-400" },
-  { fill: "#f43f5e", bg: "bg-rose-500", border: "border-rose-500/40", text: "text-rose-600 dark:text-rose-400" },
+  { fill: "#2A6B58", bg: "bg-[#2A6B58]", border: "border-[var(--accent)]/40", text: "text-[var(--accent)]" },
+  { fill: "#4A7C6F", bg: "bg-[#4A7C6F]", border: "border-[var(--accent)]/30", text: "text-[var(--accent)]" },
+  { fill: "#64748B", bg: "bg-slate-500", border: "border-slate-500/40", text: "text-slate-600 dark:text-slate-400" },
+  { fill: "#B4690E", bg: "bg-[#B4690E]", border: "border-[var(--warning)]/40", text: "text-[var(--warning)]" },
+  { fill: "#3B6E8C", bg: "bg-[#3B6E8C]", border: "border-sky-700/40", text: "text-sky-700 dark:text-sky-400" },
+  { fill: "#B43C3C", bg: "bg-[#B43C3C]", border: "border-[var(--danger)]/40", text: "text-[var(--danger)]" },
 ];
 
 function formatCleanNumber(num: number): string {
@@ -1185,9 +1184,9 @@ function CreateMonthlyPlanDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90dvh] flex flex-col p-0 overflow-hidden gap-0">
         <DialogHeader className="px-6 pt-5 pb-3.5 border-b border-[var(--border-subtle)] shrink-0">
-          <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
-            <Sparkles className="h-5 w-5" />
-            <DialogTitle className="text-lg font-bold">
+          <div className="flex items-center gap-2 text-[var(--accent)]">
+            <Sparkles className="h-4 w-4" />
+            <DialogTitle className="text-lg font-semibold">
               Setup Monthly Budget Plan
             </DialogTitle>
           </div>
@@ -1277,7 +1276,7 @@ function CreateMonthlyPlanDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs font-medium hover:border-indigo-500/50 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20"
+                className="h-8 text-xs font-medium"
                 onClick={() => applyPreset("50-30-20")}
               >
                 50 / 30 / 20
@@ -1286,7 +1285,7 @@ function CreateMonthlyPlanDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs font-medium hover:border-indigo-500/50 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20"
+                className="h-8 text-xs font-medium"
                 onClick={() => applyPreset("70-20-10")}
               >
                 70 / 20 / 10
@@ -1295,7 +1294,7 @@ function CreateMonthlyPlanDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs font-medium hover:border-indigo-500/50 hover:bg-indigo-50/50 dark:hover:bg-indigo-950/20"
+                className="h-8 text-xs font-medium"
                 onClick={() => applyPreset("even")}
               >
                 Even Split
@@ -1311,10 +1310,10 @@ function CreateMonthlyPlanDialog({
                 Budget Slices (Edit Price or %)
               </Label>
               <span
-                className={`text-xs font-bold tabular-nums flex items-center gap-1 ${
+                className={`text-xs font-semibold tabular-nums flex items-center gap-1 ${
                   Math.abs(totalPercentage - 100) <= 0.05
-                    ? "text-emerald-500"
-                    : "text-red-500"
+                    ? "text-[var(--accent)]"
+                    : "text-[var(--danger)]"
                 }`}
               >
                 {Math.abs(totalPercentage - 100) <= 0.05 ? (
@@ -1353,7 +1352,7 @@ function CreateMonthlyPlanDialog({
                 return (
                   <div
                     key={slice.id}
-                    className="p-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] space-y-2 transition-all hover:border-[var(--border-strong)]"
+                    className="p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] space-y-2 transition-all hover:border-[var(--border)]"
                   >
                     <div className="flex items-center gap-2">
                       <div
@@ -1447,13 +1446,13 @@ function CreateMonthlyPlanDialog({
             </div>
 
             {Math.abs(totalPercentage - 100) <= 0.05 ? (
-              <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400 font-medium">
+              <div className="flex items-center gap-1.5 text-[var(--accent)] font-medium">
                 <CheckCircle2 className="h-4 w-4" />
                 <span>100% of allowance allocated. Ready to activate.</span>
               </div>
             ) : totalPercentage < 100 ? (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
-                <span className="text-amber-600 dark:text-amber-400 font-medium flex items-center gap-1">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1 border-t border-[var(--border-subtle)]">
+                <span className="text-[var(--warning)] font-medium flex items-center gap-1">
                   <AlertCircle className="h-3.5 w-3.5" />
                   {formatMoney(remainingAmt, currencyCode)} ({remainingPct}%) unallocated
                 </span>
@@ -1462,7 +1461,7 @@ function CreateMonthlyPlanDialog({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-6 px-2 text-[11px] border-amber-500/30 text-amber-600 dark:text-amber-400"
+                    className="h-6 px-2 text-[11px]"
                     onClick={handleFillRemainder}
                   >
                     Auto-fill last slice
@@ -1471,7 +1470,7 @@ function CreateMonthlyPlanDialog({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-6 px-2 text-[11px] border-amber-500/30 text-amber-600 dark:text-amber-400"
+                    className="h-6 px-2 text-[11px]"
                     onClick={handleAddRemainderAsSlice}
                   >
                     + Add as slice
@@ -1479,7 +1478,7 @@ function CreateMonthlyPlanDialog({
                 </div>
               </div>
             ) : (
-              <div className="text-red-500 font-medium flex items-center gap-1 pt-1 border-t border-[var(--border)]">
+              <div className="text-[var(--danger)] font-medium flex items-center gap-1 pt-1 border-t border-[var(--border-subtle)]">
                 <AlertCircle className="h-3.5 w-3.5" />
                 Over-allocated by {formatMoney(Math.abs(remainingAmt), currencyCode)} (+{Math.abs(remainingPct)}%). Please reduce slice amounts.
               </div>
@@ -1499,7 +1498,6 @@ function CreateMonthlyPlanDialog({
                 budgetNum <= 0 ||
                 budgetNum > availableBalance
               }
-              className="bg-indigo-600 hover:bg-indigo-700 text-white font-medium"
             >
               {createPlanMutation.isPending ? "Activating..." : "Activate Monthly Plan"}
             </Button>
@@ -1630,7 +1628,6 @@ function CoverSliceDeficitDialog({
                 parseFloat(amount) > maxAvailable ||
                 fromSliceId === toSliceId
               }
-              className="bg-indigo-600 hover:bg-indigo-700 text-white"
             >
               {coverMutation.isPending ? "Transferring..." : "Transfer Budget"}
             </Button>
@@ -1712,7 +1709,6 @@ function SweepPlanDialog({
               type="button"
               onClick={handleSweep}
               disabled={sweepMutation.isPending}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white"
             >
               {sweepMutation.isPending ? "Sweeping..." : "Confirm Sweep"}
             </Button>

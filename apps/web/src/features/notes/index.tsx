@@ -20,6 +20,7 @@ import { useCurrentUser } from "@/hooks/use-auth";
 import { useAccounts } from "@/features/accounts";
 import type { QuickNoteResponse } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { PageHeader } from "@/components/shared/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -285,21 +286,22 @@ export function QuickNotesFeatureView() {
   );
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">Quick Notes</h2>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {activeWorkspace
-              ? `Capture reminders, checklists, and money notes for ${activeWorkspace.name}.`
-              : "Keep financial reminders, bill notes, and checklists organized."}
-          </p>
-        </div>
-        <Button onClick={openCreateDialog}>
-          <Plus className="h-4 w-4" />
-          New Note
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Quick Notes"
+        contextBadge={activeWorkspace?.name}
+        description={
+          activeWorkspace
+            ? `Capture reminders, checklists, and money notes for ${activeWorkspace.name}.`
+            : "Keep financial reminders, bill notes, and checklists organized."
+        }
+        actions={
+          <Button size="sm" onClick={openCreateDialog} className="gap-1.5">
+            <Plus className="h-3.5 w-3.5" />
+            New Note
+          </Button>
+        }
+      />
 
       {/* Filter & Search Bar */}
       <div className="flex flex-wrap items-center justify-between gap-4">

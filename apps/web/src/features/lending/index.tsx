@@ -25,6 +25,8 @@ import {
   type RecordLendingPaymentRequest,
 } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { LedgerCardFragment } from "@/components/shared/ledger-accent";
+import { PageHeader } from "@/components/shared/page-header";
 import { DataTableSearch, DataTableShell, DataTableToolbar } from "@/components/shared/data-table";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -268,38 +270,31 @@ export function LendingFeatureView() {
   const todayIso = getLocalTodayIso();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">IOUs &amp; Lending</h2>
-            {activeWorkspace && (
-              <Badge variant="neutral" className="text-xs">
-                {activeWorkspace.name}
-              </Badge>
-            )}
-          </div>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {activeWorkspace
-              ? `Casual lending, borrowing, and repayment tracking for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
-              : "Track who owes you and who you owe."}
-          </p>
-        </div>
-
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => {
-            resetCreateForm();
-            setIsCreateOpen(true);
-          }}
-          className="gap-1.5"
-        >
-          <Plus className="h-3.5 w-3.5" />
-          Add IOU
-        </Button>
-      </div>
+      <PageHeader
+        title="IOUs & Lending"
+        contextBadge={activeWorkspace?.name}
+        description={
+          activeWorkspace
+            ? `Casual lending, borrowing, and repayment tracking for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
+            : "Track who owes you and who you owe."
+        }
+        actions={
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              resetCreateForm();
+              setIsCreateOpen(true);
+            }}
+            className="gap-1.5"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Add IOU
+          </Button>
+        }
+      />
 
       {/* Metric Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -341,8 +336,9 @@ export function LendingFeatureView() {
           </CardHeader>
         </Card>
 
-        <Card>
-          <CardHeader className="p-5">
+        <Card className="relative overflow-hidden border-[var(--accent)]/20">
+          <LedgerCardFragment />
+          <CardHeader className="relative z-10 p-5">
             <CardDescription className="text-xs">Net Position</CardDescription>
             <CardTitle
               className={`text-xl tabular-nums ${
@@ -647,7 +643,7 @@ export function LendingFeatureView() {
             </div>
 
             {/* Balance Sync Checkbox */}
-            <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 space-y-1">
+            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/65 p-3 space-y-1">
               <label className="flex items-center gap-2 cursor-pointer text-xs font-medium">
                 <input
                   type="checkbox"
@@ -761,7 +757,7 @@ export function LendingFeatureView() {
               </div>
 
               {/* Balance Sync */}
-              <div className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 space-y-1">
+              <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/65 p-3 space-y-1">
                 <label className="flex items-center gap-2 cursor-pointer text-xs font-medium">
                   <input
                     type="checkbox"

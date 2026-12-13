@@ -9,7 +9,6 @@ import {
   AlertCircle,
   ArrowDownLeft,
   ArrowLeftRight,
-  ArrowRight,
   ArrowUpRight,
   Globe,
   Lock,
@@ -45,7 +44,6 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { CurrencyIcon } from "@/components/shared/currency-icon";
-import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import {
   Select,

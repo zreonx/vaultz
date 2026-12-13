@@ -1,10 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { Button } from '@/components/ui/Button';
+import { VaultzLogo } from '@/components/shared/VaultzLogo';
 import { typography, radius, spacing } from '@/theme/tokens';
 import { haptics } from '@/utils/haptics';
 
@@ -26,7 +26,7 @@ export const BiometricLockScreen: React.FC = () => {
   }, []);
 
   return (
-    <ScreenWrapper includeBottomInset>
+    <ScreenWrapper includeBottomInset ambientVariant="hero">
       <View style={styles.container}>
         <View
           style={[
@@ -37,17 +37,7 @@ export const BiometricLockScreen: React.FC = () => {
             },
           ]}
         >
-          <View
-            style={[
-              styles.iconCircle,
-              {
-                backgroundColor: colors.accentMuted,
-                borderColor: colors.accent,
-              },
-            ]}
-          >
-            <Ionicons name="lock-closed" size={38} color={colors.accent} />
-          </View>
+          <VaultzLogo size={60} style={styles.lockLogo} />
 
           <Text style={[styles.title, { color: colors.textPrimary }]}>Vaultz is Locked</Text>
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
@@ -106,13 +96,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.xl,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  iconCircle: {
-    width: 72,
-    height: 72,
-    borderRadius: 36,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
+  lockLogo: {
     marginBottom: spacing.base,
   },
   title: {

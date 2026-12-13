@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle2, ChevronLeft, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useResetPasswordMutation } from "@/hooks/use-auth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { VaultzLogo } from "@/components/shared/vaultz-logo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -62,25 +62,18 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-md border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm">
+    <Card className="mx-auto w-full max-w-md border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <CardHeader className="space-y-2">
         <div className="flex items-center justify-between">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
           >
-            <Avatar className="h-7 w-7 rounded-lg">
-              <AvatarFallback className="rounded-lg bg-[var(--accent)] text-xs text-[var(--accent-foreground)] font-bold">
-                V
-              </AvatarFallback>
-            </Avatar>
+            <VaultzLogo size={28} />
             <span>Vaultz</span>
           </Link>
-          <Badge variant="default" className="text-[11px] font-medium">
-            Set New Password
-          </Badge>
         </div>
-        <CardTitle className="pt-2 text-xl font-bold tracking-tight">
+        <CardTitle className="pt-1 text-xl font-semibold tracking-[-0.02em]">
           Create new password
         </CardTitle>
         <CardDescription className="text-xs text-[var(--muted-foreground)] leading-relaxed">
@@ -90,8 +83,8 @@ export default function ResetPasswordPage() {
 
       <CardContent className="space-y-4">
         {success && (
-          <Alert variant="default" className="border-emerald-600/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <Alert variant="default" className="border-[var(--accent)]/30 bg-[var(--accent-soft)]">
+            <CheckCircle2 className="h-4 w-4 text-[var(--accent)]" />
             <AlertTitle className="font-semibold">Password Successfully Reset</AlertTitle>
             <AlertDescription className="text-xs">
               Your password has been changed. Old sessions have been invalidated. Redirecting to dashboard…
@@ -156,7 +149,7 @@ export default function ResetPasswordPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="text-[11px] text-[var(--muted-foreground)] hover:text-foreground inline-flex items-center gap-1"
+                  className="text-[11px] cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] inline-flex items-center gap-1"
                 >
                   {showPassword ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                   {showPassword ? "Hide" : "Show"}

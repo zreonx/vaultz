@@ -5,6 +5,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { Input } from '@/components/ui/Input';
 import { Button } from '@/components/ui/Button';
+import { VaultzLogo } from '@/components/shared/VaultzLogo';
 import { typography, radius, spacing } from '@/theme/tokens';
 import { haptics } from '@/utils/haptics';
 
@@ -61,13 +62,14 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ navigation }) =>
   };
 
   return (
-    <ScreenWrapper includeBottomInset>
+    <ScreenWrapper includeBottomInset ambientVariant="hero">
       <ScrollView
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
         {/* Brand / Logo Area */}
         <View style={styles.brandContainer}>
+          <VaultzLogo size={52} style={styles.logoMark} />
           <Text style={[styles.brandName, { color: colors.textPrimary }]}>CREATE ACCOUNT</Text>
           <Text style={[styles.subtitle, { color: colors.textMuted }]}>
             Track your personal finances securely
@@ -184,6 +186,9 @@ const styles = StyleSheet.create({
   brandContainer: {
     alignItems: 'center',
     marginBottom: spacing.xl,
+  },
+  logoMark: {
+    marginBottom: spacing.md,
   },
   brandName: {
     ...typography.heading,

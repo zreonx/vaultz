@@ -29,6 +29,7 @@ import {
 } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
 import { DataTableShell } from "@/components/shared/data-table";
+import { PageHeader } from "@/components/shared/page-header";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -320,17 +321,18 @@ export function RecurringFeatureView() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-semibold tracking-tight">Recurring Items</h2>
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {activeWorkspace
+    <div className="space-y-5">
+      <PageHeader
+        title="Recurring Items"
+        contextBadge={activeWorkspace?.name}
+        description={
+          activeWorkspace
             ? `Manage repeating bills, subscriptions, transfers, and paychecks for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
-            : "Keep track of regular bills, subscriptions, transfers, and recurring income."}
-        </p>
-      </div>
+            : "Keep track of regular bills, subscriptions, transfers, and recurring income."
+        }
+      />
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle>New Recurring Item</CardTitle>

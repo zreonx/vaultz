@@ -6,8 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AlertCircle, CheckCircle2, Mail, RefreshCw, ShieldCheck } from "lucide-react";
 import { useResendVerificationMutation, useVerifyEmailMutation } from "@/hooks/use-auth";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { VaultzLogo } from "@/components/shared/vaultz-logo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -100,25 +99,18 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-md border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm">
+    <Card className="mx-auto w-full max-w-md border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <CardHeader className="space-y-2">
         <div className="flex items-center justify-between">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
           >
-            <Avatar className="h-7 w-7 rounded-lg">
-              <AvatarFallback className="rounded-lg bg-[var(--accent)] text-xs text-[var(--accent-foreground)] font-bold">
-                V
-              </AvatarFallback>
-            </Avatar>
+            <VaultzLogo size={28} />
             <span>Vaultz</span>
           </Link>
-          <Badge variant="default" className="text-[11px] font-medium">
-            Email Verification
-          </Badge>
         </div>
-        <CardTitle className="pt-2 text-xl font-bold tracking-tight">
+        <CardTitle className="pt-1 text-xl font-semibold tracking-[-0.02em]">
           Verify your email address
         </CardTitle>
         <CardDescription className="text-xs text-[var(--muted-foreground)] leading-relaxed">
@@ -128,8 +120,8 @@ export default function VerifyEmailPage() {
 
       <CardContent className="space-y-4">
         {success && (
-          <Alert variant="default" className="border-emerald-600/30 bg-emerald-500/10 text-emerald-900 dark:text-emerald-200">
-            <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+          <Alert variant="default" className="border-[var(--accent)]/30 bg-[var(--accent-soft)]">
+            <CheckCircle2 className="h-4 w-4 text-[var(--accent)]" />
             <AlertTitle className="font-semibold">Email Verified!</AlertTitle>
             <AlertDescription className="text-xs">
               Your email has been successfully confirmed. Redirecting you to your dashboard…

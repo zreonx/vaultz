@@ -42,7 +42,7 @@ export const StackHeader: React.FC<StackHeaderProps> = ({
       style={[
         styles.topBar,
         {
-          backgroundColor: colors.background,
+          backgroundColor: "transparent",
           borderBottomColor: colors.borderSubtle,
         },
       ]}
@@ -103,14 +103,14 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingHorizontal: spacing.base,
-    paddingVertical: spacing.sm + 2,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   backBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
+    width: 38,
+    height: 38,
+    borderRadius: 10,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
     justifyContent: "center",
@@ -121,28 +121,28 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     ...typography.title,
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: "700",
   },
   screenSubtitle: {
     ...typography.caption,
-    fontSize: 12,
+    fontSize: 11.5,
     marginTop: 1,
   },
   rightWrap: {
-    minWidth: 44,
-    minHeight: 44,
+    minWidth: 38,
+    minHeight: 38,
     alignItems: "flex-end",
     justifyContent: "center",
   },
   rightBtn: {
-    width: 44,
-    height: 44,
+    width: 38,
+    height: 38,
     alignItems: "center",
     justifyContent: "center",
   },
   rightSpacer: {
-    width: 44,
-    height: 44,
+    width: 38,
+    height: 38,
   },
 });

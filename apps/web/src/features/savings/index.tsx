@@ -13,15 +13,12 @@ import {
   Trash2,
 } from "lucide-react";
 import { apiClient } from "@/lib/api/client";
-import {
-  formatMoney,
-  CURRENCY_METADATA,
-  type SupportedCurrencyCode,
-} from "@/lib/utils/currency";
+import { formatMoney } from "@/lib/utils/currency";
 import { useWorkspace } from "@/context/workspace-context";
 import { useCurrentUser } from "@/hooks/use-auth";
 import type { SavingsGoalResponse } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { PageHeader } from "@/components/shared/page-header";
 import { CurrencyIcon } from "@/components/shared/currency-icon";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -163,17 +160,18 @@ export function SavingsFeatureView() {
   }
 
   return (
-    <div className="space-y-8">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-semibold tracking-tight">Savings Goals</h2>
-        <p className="text-sm text-[var(--muted-foreground)]">
-          {activeWorkspace
+    <div className="space-y-5">
+      <PageHeader
+        title="Savings Goals"
+        contextBadge={activeWorkspace?.name}
+        description={
+          activeWorkspace
             ? `Plan and track milestone targets for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
-            : "Plan ahead for emergency funds, travel, and major milestones."}
-        </p>
-      </div>
+            : "Plan ahead for emergency funds, travel, and major milestones."
+        }
+      />
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-4 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <CardHeader>
             <CardTitle>Create Savings Goal</CardTitle>
@@ -224,7 +222,7 @@ export function SavingsFeatureView() {
                     </span>
                   </div>
                   <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--muted-foreground)]">
                       <CurrencyIcon currency={activeCurrencyCode} className="h-4 w-4" />
                     </div>
                     <Input
@@ -250,7 +248,7 @@ export function SavingsFeatureView() {
                     </span>
                   </div>
                   <div className="relative">
-                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground">
+                    <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-[var(--muted-foreground)]">
                       <CurrencyIcon currency={activeCurrencyCode} className="h-4 w-4" />
                     </div>
                     <Input

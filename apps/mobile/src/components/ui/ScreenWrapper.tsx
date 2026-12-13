@@ -10,6 +10,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { useTheme } from "@/context/ThemeContext";
+import { VaultzAmbientBackdrop } from "./VaultzAmbientBackdrop";
 
 interface ScreenWrapperProps {
   children: React.ReactNode;
@@ -17,6 +18,8 @@ interface ScreenWrapperProps {
   disableKeyboardAvoid?: boolean;
   includeBottomInset?: boolean;
   includeTopInset?: boolean;
+  showAmbientGrid?: boolean;
+  ambientVariant?: "subtle" | "hero";
 }
 
 export function ScreenWrapper({
@@ -25,6 +28,8 @@ export function ScreenWrapper({
   disableKeyboardAvoid = false,
   includeBottomInset = false,
   includeTopInset = true,
+  showAmbientGrid = true,
+  ambientVariant = "subtle",
 }: ScreenWrapperProps) {
   const insets = useSafeAreaInsets();
   const { colors, isDark } = useTheme();
@@ -56,6 +61,7 @@ export function ScreenWrapper({
         style,
       ]}
     >
+      {showAmbientGrid && <VaultzAmbientBackdrop variant={ambientVariant} />}
       <StatusBar style={isDark ? "light" : "dark"} />
       {children}
     </View>
@@ -78,6 +84,7 @@ export function ScreenWrapper({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    overflow: "hidden",
   },
   keyboardAvoid: {
     flex: 1,

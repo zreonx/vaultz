@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export function ThemeToggle({ variant = "icon" }: { variant?: "icon" | "segmented" }) {
-  const { theme, resolvedTheme, setTheme, toggleTheme } = useTheme();
+  const { theme, resolvedTheme, setTheme } = useTheme();
 
   if (variant === "segmented") {
     const options: { mode: ThemeMode; label: string; icon: typeof Sun }[] = [

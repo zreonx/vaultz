@@ -27,6 +27,7 @@ import {
   type PagedTransactionsResponse,
 } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { SimpleTooltip } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
@@ -207,75 +208,69 @@ export function TransactionsFeatureView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h2 className="text-2xl font-semibold tracking-tight">
-              {scopedAccount ? "Transactions" : "Transaction History"}
-            </h2>
+      <PageHeader
+        title={scopedAccount ? "Transactions" : "Transaction History"}
+        contextBadge={
+          scopedAccount
+            ? `For ${scopedAccount.name} (${scopedAccount.currencyCode})`
+            : "All accounts"
+        }
+        description={
+          scopedAccount
+            ? `Record and review transaction activity directly for ${scopedAccount.name} (${scopedAccount.currencyCode}).`
+            : "Combined transaction history across all accounts. Every record identifies its owning account."
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            {scopedAccount && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => updateQueryParams({ account: "all", page: 1 })}
+                className="text-xs text-[var(--accent)] hover:underline"
+              >
+                View all accounts
+              </Button>
+            )}
             {scopedAccount ? (
-              <div className="flex items-center gap-1.5">
-                <Badge variant="default" className="text-xs font-medium">
-                  For {scopedAccount.name} ({scopedAccount.currencyCode})
-                </Badge>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => updateQueryParams({ account: "all", page: 1 })}
-                  className="h-6 px-1.5 text-xs text-[var(--accent)] hover:underline"
-                >
-                  View all accounts
-                </Button>
-              </div>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() =>
+                  openCreateTransactionDialog(
+                    undefined,
+                    scopedAccount.id,
+                    true // Locked to this account
+                  )
+                }
+                className="gap-1.5"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Add Transaction
+              </Button>
             ) : (
-              <Badge variant="neutral" className="text-xs font-normal">
-                All accounts
-              </Badge>
+              <Button
+                type="button"
+                size="sm"
+                onClick={() =>
+                  openCreateTransactionDialog(
+                    undefined,
+                    activeWorkspace?.id,
+                    true // Locked to active workspace
+                  )
+                }
+                className="gap-1.5"
+              >
+                <Plus className="h-3.5 w-3.5" />
+                Record in {activeWorkspace ? activeWorkspace.name : "Account"}
+              </Button>
             )}
           </div>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {scopedAccount
-              ? `Record and review transaction activity directly for ${scopedAccount.name} (${scopedAccount.currencyCode}).`
-              : "Combined transaction history across all accounts. Every record identifies its owning account."}
-          </p>
-        </div>
-
-        {scopedAccount ? (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() =>
-              openCreateTransactionDialog(
-                undefined,
-                scopedAccount.id,
-                true // Locked to this account
-              )
-            }
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add Transaction
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            size="sm"
-            onClick={() =>
-              openCreateTransactionDialog(
-                undefined,
-                activeWorkspace?.id,
-                true // Locked to active workspace
-              )
-            }
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Record in {activeWorkspace ? activeWorkspace.name : "Account"}
-          </Button>
-        )}
-      </div>
+        }
+      />
 
       {/* Outside Table Toolbar: Search & Filter Tabs */}
       <DataTableToolbar>
@@ -449,8 +444,8 @@ export function TransactionsFeatureView() {
                         {tx.accountName}
                         {tx.destinationAccountName && (
                           <>
-                            <ArrowLeftRight className="h-2.5 w-2.5 text-primary" />
-                            <span className="font-semibold text-primary">{tx.destinationAccountName}</span>
+                            <ArrowLeftRight className="h-2.5 w-2.5 text-[var(--accent)]" />
+                            <span className="font-semibold text-[var(--accent)]">{tx.destinationAccountName}</span>
                           </>
                         )}
                       </span>

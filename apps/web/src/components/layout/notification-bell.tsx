@@ -47,17 +47,17 @@ function formatRelativeTime(dateString: string): string {
 function getNotificationIcon(type: NotificationType | string) {
   switch (type) {
     case "SecurityAlert":
-      return <ShieldAlert className="h-4 w-4 text-amber-500 shrink-0" />;
+      return <ShieldAlert className="h-4 w-4 text-[var(--warning)] shrink-0" />;
     case "BudgetWarning":
-      return <TriangleAlert className="h-4 w-4 text-red-500 shrink-0" />;
+      return <TriangleAlert className="h-4 w-4 text-[var(--danger)] shrink-0" />;
     case "SavingsGoalMilestone":
-      return <Target className="h-4 w-4 text-emerald-500 shrink-0" />;
+      return <Target className="h-4 w-4 text-[var(--accent)] shrink-0" />;
     case "LendingReminder":
-      return <HandCoins className="h-4 w-4 text-blue-500 shrink-0" />;
+      return <HandCoins className="h-4 w-4 text-[var(--accent)] shrink-0" />;
     case "TransferCompleted":
-      return <ArrowRightLeft className="h-4 w-4 text-teal-500 shrink-0" />;
+      return <ArrowRightLeft className="h-4 w-4 text-[var(--accent)] shrink-0" />;
     default:
-      return <Sparkles className="h-4 w-4 text-primary shrink-0" />;
+      return <Sparkles className="h-4 w-4 text-[var(--accent)] shrink-0" />;
   }
 }
 
@@ -92,11 +92,11 @@ export function NotificationBell() {
           variant="ghost"
           size="icon"
           aria-label="Open notifications"
-          className="relative h-9 w-9 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] hover:bg-[var(--surface-muted)] focus-visible:ring-0"
+          className="relative h-8 w-8 rounded-lg border-0 bg-transparent hover:bg-[var(--surface-muted)] focus-visible:ring-0"
         >
           <Bell className="h-4 w-4 text-[var(--foreground)]" />
           {unreadCount > 0 && (
-            <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white shadow-sm animate-pulse">
+            <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--danger)] px-1 text-[10px] font-semibold text-white">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
@@ -106,10 +106,10 @@ export function NotificationBell() {
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-84 sm:w-96 p-0 shadow-xl rounded-2xl border border-[var(--border)] bg-[var(--surface)] backdrop-blur-xl"
+        className="w-84 sm:w-96 p-0 shadow-xl rounded-2xl border border-[var(--border)] bg-[var(--surface)]"
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
+        <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border-subtle)]">
           <div className="flex items-center gap-2">
             <span className="text-sm font-semibold text-[var(--foreground)]">Notifications</span>
             {unreadCount > 0 && (
@@ -169,7 +169,7 @@ export function NotificationBell() {
                       {n.title}
                     </p>
                     {!n.isRead && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shrink-0" />
                     )}
                   </div>
 
@@ -207,7 +207,7 @@ export function NotificationBell() {
                         e.stopPropagation();
                         deleteNotification(n.id);
                       }}
-                      className="h-6 w-6 rounded-md hover:bg-[var(--surface)] text-red-500/80 hover:text-red-500"
+                      className="h-6 w-6 rounded-md hover:bg-[var(--surface)] text-[var(--danger)]/80 hover:text-[var(--danger)]"
                     >
                       <Trash2 className="h-3 w-3" />
                     </Button>
@@ -219,7 +219,7 @@ export function NotificationBell() {
         </ScrollArea>
 
         {/* Footer */}
-        <div className="flex items-center justify-between p-2.5 border-t border-[var(--border)] bg-[var(--surface-muted)]/20">
+        <div className="flex items-center justify-between p-2.5 border-t border-[var(--border-subtle)] bg-[var(--background)]/40">
           {notifications.length > 0 ? (
             <Button
               variant="ghost"

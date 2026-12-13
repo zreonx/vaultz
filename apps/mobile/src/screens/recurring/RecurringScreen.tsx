@@ -2,6 +2,7 @@ import React, { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -44,7 +45,7 @@ function getTodayLocalIso(): string {
 
 export const RecurringScreen: React.FC = () => {
   const { accounts, activeWorkspace, hideBalance, refetchAll } = useWorkspace();
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
 
   const [items, setItems] = useState<RecurringTransactionResponse[]>([]);
   const [categories, setCategories] = useState<CategoryResponse[]>([]);
@@ -466,39 +467,102 @@ export const RecurringScreen: React.FC = () => {
           <View
             style={[
               styles.typeSwitch,
-              { backgroundColor: colors.surfaceMuted, borderColor: colors.border },
+              {
+                backgroundColor: colors.surfaceMuted,
+                borderColor: colors.borderSubtle,
+              },
             ]}
           >
             {(
               [
-                { type: TransactionType.Expense, label: "Expense" },
-                { type: TransactionType.Income, label: "Income" },
-                { type: TransactionType.Transfer, label: "Transfer" },
+                {
+                  type: TransactionType.Expense,
+                  label: "Expense",
+                  icon: "arrow-up-outline" as const,
+                },
+                {
+                  type: TransactionType.Income,
+                  label: "Income",
+                  icon: "arrow-down-outline" as const,
+                },
+                {
+                  type: TransactionType.Transfer,
+                  label: "Transfer",
+                  icon: "swap-horizontal-outline" as const,
+                },
               ] as const
             ).map((opt) => {
               const active = txType === opt.type;
+              const activeBg =
+                opt.type === TransactionType.Expense
+                  ? colors.dangerSoft
+                  : opt.type === TransactionType.Income
+                  ? colors.accentSoft
+                  : isDark
+                  ? "#192538"
+                  : "#EFF6FF";
+              const activeBorder =
+                opt.type === TransactionType.Expense
+                  ? isDark
+                    ? "rgba(224,108,108,0.38)"
+                    : "rgba(180,60,60,0.24)"
+                  : opt.type === TransactionType.Income
+                  ? isDark
+                    ? "rgba(71,153,128,0.42)"
+                    : "rgba(42,107,88,0.26)"
+                  : isDark
+                  ? "rgba(96,165,250,0.38)"
+                  : "rgba(37,99,235,0.24)";
+              const activeTint =
+                opt.type === TransactionType.Expense
+                  ? colors.danger
+                  : opt.type === TransactionType.Income
+                  ? colors.accent
+                  : isDark
+                  ? "#60A5FA"
+                  : "#2563EB";
+
               return (
-                <TouchableOpacity
+                <Pressable
                   key={opt.type}
                   onPress={() => {
                     haptics.light();
                     setTxType(opt.type);
                     setSelectedCategoryId(null);
                   }}
-                  style={[
+                  style={({ pressed }) => [
                     styles.typeBtn,
-                    active && { backgroundColor: colors.surface },
+                    active
+                      ? {
+                          backgroundColor: activeBg,
+                          borderColor: activeBorder,
+                        }
+                      : {
+                          backgroundColor: "transparent",
+                          borderColor: "transparent",
+                        },
+                    pressed ? { opacity: 0.75 } : null,
                   ]}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
                 >
+                  <Ionicons
+                    name={opt.icon}
+                    size={15}
+                    color={active ? activeTint : colors.textSecondary}
+                  />
                   <Text
                     style={[
                       styles.typeBtnText,
-                      { color: active ? colors.textPrimary : colors.textMuted },
+                      {
+                        color: active ? activeTint : colors.textSecondary,
+                        fontWeight: active ? "700" : "500",
+                      },
                     ]}
                   >
                     {opt.label}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>
@@ -849,19 +913,24 @@ const styles = StyleSheet.create({
   },
   typeSwitch: {
     flexDirection: "row",
-    borderRadius: radius.md,
+    borderRadius: 14,
     borderWidth: 1,
-    padding: 3,
+    padding: 4,
+    gap: 4,
   },
   typeBtn: {
     flex: 1,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.sm,
+    minHeight: 44,
+    flexDirection: "row",
     alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: 10,
+    borderWidth: 1,
   },
   typeBtnText: {
     ...typography.caption,
-    fontWeight: "600",
+    fontSize: 13,
   },
   fieldLabel: {
     ...typography.label,

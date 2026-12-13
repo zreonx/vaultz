@@ -18,6 +18,7 @@ import { useWorkspace } from "@/context/workspace-context";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { type AccountResponse } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { PageHeader } from "@/components/shared/page-header";
 import {
   DataTableSearch,
   DataTableShell,
@@ -94,40 +95,37 @@ export function AccountsFeatureView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">Accounts</h2>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            Manage your single-currency accounts, track balances, and transfer funds.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {accounts.length > 1 && (
+      <PageHeader
+        title="Accounts"
+        description="Manage your single-currency accounts, track balances, and transfer funds."
+        actions={
+          <>
+            {accounts.length > 1 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => openTransferDialog()}
+                className="gap-1.5"
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5 text-[var(--accent)]" />
+                Transfer
+              </Button>
+            )}
             <Button
               type="button"
-              variant="outline"
               size="sm"
-              onClick={() => openTransferDialog()}
+              onClick={openCreateWorkspaceDialog}
               className="gap-1.5"
             >
-              <ArrowLeftRight className="h-3.5 w-3.5 text-[var(--accent)]" />
-              Transfer
+              <Plus className="h-3.5 w-3.5" />
+              Add Account
             </Button>
-          )}
-          <Button
-            type="button"
-            size="sm"
-            onClick={openCreateWorkspaceDialog}
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add Account
-          </Button>
-        </div>
-      </div>
+          </>
+        }
+      />
 
       {/* Outside Table Toolbar: Search */}
       {isLoading ? (
@@ -248,7 +246,7 @@ export function AccountsFeatureView() {
                     <div className="inline-flex items-center gap-1.5">
                       {account.isDefault ? (
                         <span className="inline-flex items-center gap-1 px-2 py-1 text-xs text-[var(--muted-foreground)]">
-                          <Star className="h-3.5 w-3.5 fill-amber-500 text-amber-500" />
+                          <Star className="h-3.5 w-3.5 fill-[var(--warning)] text-[var(--warning)]" />
                           Default
                         </span>
                       ) : (
@@ -335,7 +333,7 @@ export function AccountsFeatureView() {
                           size="sm"
                           onClick={() => openDeleteWorkspaceDialog(account.id)}
                           disabled={accounts.length <= 1}
-                          className="gap-1 text-xs text-[var(--muted-foreground)] hover:text-red-500 hover:bg-red-500/10"
+                          className="gap-1 text-xs text-[var(--muted-foreground)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete

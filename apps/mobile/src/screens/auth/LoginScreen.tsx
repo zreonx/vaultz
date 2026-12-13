@@ -5,6 +5,7 @@ import { useTheme } from "@/context/ThemeContext";
 import { ScreenWrapper } from "@/components/ui/ScreenWrapper";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
+import { VaultzLogo } from "@/components/shared/VaultzLogo";
 import { typography, radius, spacing } from "@/theme/tokens";
 import { haptics } from "@/utils/haptics";
 
@@ -87,23 +88,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ navigation }) => {
   };
 
   return (
-    <ScreenWrapper includeBottomInset>
+    <ScreenWrapper includeBottomInset ambientVariant="hero">
       <ScrollView
         contentContainerStyle={styles.container}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.brandContainer}>
-          <View
-            style={[
-              styles.logoMark,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.borderSubtle,
-              },
-            ]}
-          >
-            <Text style={[styles.logoMarkText, { color: colors.accent }]}>V</Text>
-          </View>
+          <VaultzLogo size={60} style={styles.logoMark} />
           <Text style={[styles.brandName, { color: colors.textPrimary }]}>
             VAULTZ
           </Text>
@@ -292,18 +283,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xl,
   },
   logoMark: {
-    width: 56,
-    height: 56,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: "center",
-    justifyContent: "center",
     marginBottom: spacing.md,
-  },
-  logoMarkText: {
-    ...typography.display,
-    fontSize: 28,
-    fontWeight: "800",
   },
   brandName: {
     ...typography.heading,

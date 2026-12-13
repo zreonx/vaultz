@@ -26,8 +26,10 @@ export const Badge: React.FC<BadgeProps> = ({
         return {
           container: {
             backgroundColor: colors.accentMuted,
-            borderColor: colors.accent,
-            borderWidth: 0,
+            borderColor: isDark
+              ? 'rgba(56, 184, 142, 0.35)'
+              : 'rgba(29, 122, 92, 0.25)',
+            borderWidth: StyleSheet.hairlineWidth,
           },
           text: { color: colors.accent },
         };

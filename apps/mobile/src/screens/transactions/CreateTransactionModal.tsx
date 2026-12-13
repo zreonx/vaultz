@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from "react";
-import { Alert, View, Text, StyleSheet } from "react-native";
+import { Alert, View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ModalSheet } from "@/components/ui/ModalSheet";
 import { Input } from "@/components/ui/Input";
@@ -412,50 +412,85 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
           style={[
             styles.segmentedControl,
             {
-              backgroundColor: isDark
-                ? colors.surfaceSubtle
-                : colors.surfaceMuted,
+              backgroundColor: colors.surfaceMuted,
               borderColor: colors.borderSubtle,
             },
           ]}
         >
-          {(["Expense", "Income", "Transfer"] as const).map((t) => {
+          {(
+            [
+              { key: "Expense", icon: "arrow-up-outline" },
+              { key: "Income", icon: "arrow-down-outline" },
+              { key: "Transfer", icon: "swap-horizontal-outline" },
+            ] as const
+          ).map(({ key: t, icon }) => {
             const isActive = type === t;
+            const activeBg =
+              t === "Expense"
+                ? colors.dangerSoft
+                : t === "Income"
+                ? colors.accentSoft
+                : isDark
+                ? "#192538"
+                : "#EFF6FF";
+            const activeBorder =
+              t === "Expense"
+                ? isDark
+                  ? "rgba(224,108,108,0.38)"
+                  : "rgba(180,60,60,0.24)"
+                : t === "Income"
+                ? isDark
+                  ? "rgba(71,153,128,0.42)"
+                  : "rgba(42,107,88,0.26)"
+                : isDark
+                ? "rgba(96,165,250,0.38)"
+                : "rgba(37,99,235,0.24)";
+            const activeTint =
+              t === "Expense"
+                ? colors.danger
+                : t === "Income"
+                ? colors.accent
+                : isDark
+                ? "#60A5FA"
+                : "#2563EB";
+
             return (
-              <PressableScale
+              <Pressable
                 key={t}
-                style={[
+                style={({ pressed }) => [
                   styles.segmentBtn,
-                  isActive && [
-                    styles.segmentBtnActive,
-                    {
-                      backgroundColor: colors.surface,
-                      borderColor: colors.borderSubtle,
-                    },
-                  ],
+                  isActive
+                    ? {
+                        backgroundColor: activeBg,
+                        borderColor: activeBorder,
+                      }
+                    : {
+                        backgroundColor: "transparent",
+                        borderColor: "transparent",
+                      },
+                  pressed ? { opacity: 0.75 } : null,
                 ]}
                 onPress={() => handleTypeChange(t)}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: isActive }}
               >
+                <Ionicons
+                  name={icon}
+                  size={15}
+                  color={isActive ? activeTint : colors.textSecondary}
+                />
                 <Text
                   style={[
                     styles.segmentText,
                     {
-                      color: isActive
-                        ? t === "Expense"
-                          ? colors.danger
-                          : t === "Income"
-                          ? colors.accent
-                          : isDark
-                          ? "#60A5FA"
-                          : "#2563EB"
-                        : colors.textMuted,
+                      color: isActive ? activeTint : colors.textSecondary,
                       fontWeight: isActive ? "700" : "500",
                     },
                   ]}
                 >
                   {t}
                 </Text>
-              </PressableScale>
+              </Pressable>
             );
           })}
         </View>
@@ -817,51 +852,54 @@ const styles = StyleSheet.create({
   },
   segmentedControl: {
     flexDirection: "row",
-    borderRadius: radius.lg,
-    padding: 3,
-    borderWidth: StyleSheet.hairlineWidth,
-    marginBottom: spacing.base,
+    borderRadius: 14,
+    padding: 4,
+    borderWidth: 1,
+    marginBottom: spacing.lg,
     gap: 4,
   },
   segmentBtn: {
     flex: 1,
-    paddingVertical: 8,
+    minHeight: 44,
+    flexDirection: "row",
     alignItems: "center",
-    borderRadius: radius.md,
-  },
-  segmentBtnActive: {
-    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: 10,
+    borderWidth: 1,
   },
   segmentText: {
     ...typography.caption,
-    fontSize: 12,
+    fontSize: 13,
   },
   section: {
-    marginBottom: spacing.md,
+    marginBottom: spacing.lg,
   },
   sectionHeaderRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 6,
+    marginBottom: 8,
   },
   sectionLabel: {
     ...typography.label,
     fontSize: 11,
     fontWeight: "700",
-    marginBottom: 6,
+    marginBottom: 8,
     letterSpacing: 0.5,
   },
   chipRow: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: spacing.xs,
+    gap: spacing.sm,
   },
   chip: {
-    paddingVertical: 6,
-    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    minHeight: 36,
     borderRadius: radius.full,
     borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: "center",
   },
   catChipInner: {
     flexDirection: "row",

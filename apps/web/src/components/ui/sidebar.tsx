@@ -192,7 +192,7 @@ export const Sidebar = React.forwardRef<
         data-collapsible={state === "collapsed" ? collapsible : ""}
         data-side={side}
         className={cn(
-          "group peer sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] transition-[width] duration-200 ease-in-out lg:flex",
+          "group peer sticky top-0 hidden h-screen shrink-0 flex-col border-r border-[var(--border-subtle)] bg-[var(--surface)] text-[var(--foreground)] transition-[width] duration-200 ease-in-out lg:flex",
           isCollapsedIcon ? "w-16" : "w-64",
           className
         )}
@@ -281,7 +281,7 @@ export const SidebarHeader = React.forwardRef<
     ref={ref}
     data-sidebar="header"
     className={cn(
-      "flex h-16 shrink-0 flex-col justify-center border-b border-[var(--border)] px-3",
+      "flex shrink-0 flex-col justify-center border-b border-[var(--border-subtle)]",
       className
     )}
     {...props}
@@ -297,7 +297,7 @@ export const SidebarFooter = React.forwardRef<
     ref={ref}
     data-sidebar="footer"
     className={cn(
-      "flex shrink-0 flex-col gap-2 border-t border-[var(--border)] p-3",
+      "flex shrink-0 flex-col gap-2 border-t border-[var(--border-subtle)] p-3",
       className
     )}
     {...props}
@@ -308,14 +308,23 @@ SidebarFooter.displayName = "SidebarFooter";
 export const SidebarSeparator = React.forwardRef<
   React.ComponentRef<typeof Separator>,
   React.ComponentProps<typeof Separator>
->(({ className, ...props }, ref) => (
-  <Separator
-    ref={ref}
-    data-sidebar="separator"
-    className={cn("mx-2 w-auto bg-[var(--border-subtle)]", className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const { state, isMobile } = useSidebar();
+  const isCollapsed = state === "collapsed" && !isMobile;
+
+  return (
+    <Separator
+      ref={ref}
+      data-sidebar="separator"
+      className={cn(
+        "bg-[var(--border-subtle)]",
+        isCollapsed ? "mx-auto my-1 w-6" : "mx-3 my-1 w-auto",
+        className
+      )}
+      {...props}
+    />
+  );
+});
 SidebarSeparator.displayName = "SidebarSeparator";
 
 export const SidebarContent = React.forwardRef<
@@ -326,7 +335,7 @@ export const SidebarContent = React.forwardRef<
     ref={ref}
     data-sidebar="content"
     className={cn(
-      "sidebar-scroll flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overflow-x-hidden",
+      "sidebar-scroll flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto overflow-x-hidden py-1.5",
       className
     )}
     {...props}
@@ -341,7 +350,7 @@ export const SidebarGroup = React.forwardRef<
   <div
     ref={ref}
     data-sidebar="group"
-    className={cn("relative flex w-full min-w-0 flex-col p-2", className)}
+    className={cn("relative flex w-full min-w-0 flex-col px-2 py-1", className)}
     {...props}
   />
 ));
@@ -363,7 +372,7 @@ export const SidebarGroupLabel = React.forwardRef<
       ref={ref}
       data-sidebar="group-label"
       className={cn(
-        "flex h-7 shrink-0 items-center rounded-md px-2.5 text-[11px] font-medium uppercase tracking-wider text-[var(--muted-foreground)]",
+        "mb-0.5 flex h-5 shrink-0 items-center rounded-md px-2 text-[11px] font-medium text-[var(--muted-foreground)]/75",
         className
       )}
       {...props}
@@ -392,7 +401,7 @@ export const SidebarMenu = React.forwardRef<
   <ul
     ref={ref}
     data-sidebar="menu"
-    className={cn("flex w-full min-w-0 flex-col gap-1", className)}
+    className={cn("flex w-full min-w-0 flex-col gap-0.5", className)}
     {...props}
   />
 ));
@@ -412,13 +421,13 @@ export const SidebarMenuItem = React.forwardRef<
 SidebarMenuItem.displayName = "SidebarMenuItem";
 
 const sidebarMenuButtonVariants = cva(
-  "peer/menu-button flex w-full items-center gap-2.5 overflow-hidden rounded-xl p-2.5 text-left text-sm outline-none transition-colors hover:bg-[var(--surface-muted)] hover:text-[var(--foreground)] focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:pointer-events-none disabled:opacity-50 data-[active=true]:bg-[var(--accent-soft)] data-[active=true]:font-medium data-[active=true]:text-[var(--accent)] [&>svg]:size-4 [&>svg]:shrink-0",
+  "relative peer/menu-button flex w-full cursor-pointer items-center gap-2 overflow-hidden rounded-lg px-2.5 text-left text-[13px] text-[var(--muted-foreground)] outline-none transition-colors hover:bg-[var(--surface-muted)]/65 hover:text-[var(--foreground)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] disabled:pointer-events-none disabled:opacity-50 data-[active=true]:bg-[var(--accent-soft)] data-[active=true]:font-medium data-[active=true]:text-[var(--accent)] [&>svg]:size-4 [&>svg]:shrink-0",
   {
     variants: {
       size: {
-        default: "h-10 text-sm",
-        sm: "h-8 text-xs",
-        lg: "h-12 text-sm",
+        default: "h-8 text-[13px]",
+        sm: "h-7 text-xs",
+        lg: "h-10 text-sm",
       },
     },
     defaultVariants: {
@@ -458,7 +467,7 @@ export const SidebarMenuButton = React.forwardRef<
         data-active={isActive}
         className={cn(
           sidebarMenuButtonVariants({ size }),
-          isCollapsed && "justify-center px-0",
+          isCollapsed && "mx-auto h-9 w-9 justify-center px-0",
           className
         )}
         {...props}

@@ -34,6 +34,7 @@ import {
 } from "@/hooks/use-notifications";
 import { TwoFactorSecurityCard } from "./components/TwoFactorSecurityCard";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { PageHeader } from "@/components/shared/page-header";
 import { useTutorial } from "@/context/tutorial-context";
 import {
   useChangePasswordMutation,
@@ -355,31 +356,18 @@ export function SettingsFeature() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Header */}
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2">
-            <Badge variant="default">Account &amp; Security</Badge>
-            <span className="text-xs text-[var(--muted-foreground)]">
-              Personal profile, display currency, and sign-in protection
-            </span>
-          </div>
-          <h2 className="text-2xl font-semibold tracking-tight">
-            Settings &amp; Profile
-          </h2>
-          <p className="max-w-2xl text-sm text-[var(--muted-foreground)]">
-            Manage your personal details, choose your preferred display currency
-            (including South Korean Won ₩), update your password, and customize
-            your privacy preferences.
-          </p>
-        </div>
-      </section>
+      <PageHeader
+        title="Settings & Profile"
+        contextBadge="Account & Security"
+        description="Manage your personal details, choose your preferred display currency (including South Korean Won ₩), update your password, and customize your privacy preferences."
+      />
 
       <Tabs
         value={activeTab}
         onValueChange={setActiveTab}
-        className="space-y-6"
+        className="space-y-4"
       >
         <TabsList>
           <TabsTrigger value="profile" className="gap-1.5">
@@ -401,10 +389,10 @@ export function SettingsFeature() {
         </TabsList>
 
         {/* TAB 1: PROFILE & CURRENCY */}
-        <TabsContent value="profile" className="space-y-6">
-          <div className="grid gap-6 lg:grid-cols-12">
+        <TabsContent value="profile" className="space-y-5">
+          <div className="grid gap-4 lg:grid-cols-12">
             {/* Left: Profile & Default Account Forms */}
-            <div className="space-y-6 lg:col-span-7">
+            <div className="space-y-4 lg:col-span-7">
               <Card>
                 <CardHeader>
                   <div className="flex items-center justify-between">
@@ -471,7 +459,7 @@ export function SettingsFeature() {
                           readOnly
                           className="bg-[var(--surface-muted)] text-[var(--muted-foreground)] cursor-not-allowed pl-9"
                         />
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-[var(--muted-foreground)]" />
+                        <Mail className="absolute left-3 top-2.5 h-4 w-4 text-[var(--muted-foreground)]" />
                       </div>
                       <p className="text-[11px] text-[var(--muted-foreground)]">
                         Your email address is permanently locked to your account for identity and security protection.
@@ -773,10 +761,10 @@ export function SettingsFeature() {
         </TabsContent>
 
         {/* TAB 2: PASSWORD & SECURITY */}
-        <TabsContent value="security" className="space-y-6">
-          <div className="grid gap-6 lg:grid-cols-12">
+        <TabsContent value="security" className="space-y-5">
+          <div className="grid gap-4 lg:grid-cols-12">
             {/* Left: 2FA + Change Password */}
-            <div className="space-y-6 lg:col-span-7">
+            <div className="space-y-4 lg:col-span-7">
               <TwoFactorSecurityCard user={user ?? null} />
 
               {/* Change Password Card */}
@@ -1002,7 +990,7 @@ export function SettingsFeature() {
       </TabsContent>
 
         {/* TAB 3: NOTIFICATIONS */}
-        <TabsContent value="notifications" className="space-y-6">
+        <TabsContent value="notifications" className="space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Notification Preferences</CardTitle>
@@ -1140,7 +1128,7 @@ export function SettingsFeature() {
         </TabsContent>
 
         {/* TAB 4: PRIVACY & SAFETY */}
-        <TabsContent value="privacy" className="space-y-6">
+        <TabsContent value="privacy" className="space-y-5">
           <Card>
             <CardHeader>
               <CardTitle>Privacy &amp; Safety Preferences</CardTitle>

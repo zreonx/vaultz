@@ -1,5 +1,5 @@
 import React from "react";
-import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useNavigation } from "@react-navigation/native";
 import { ScreenWrapper } from "@/components/ui/ScreenWrapper";
@@ -37,18 +37,18 @@ const MenuRow: React.FC<MenuRowProps> = ({
   const { colors } = useTheme();
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={() => {
         haptics.light();
         onPress();
       }}
-      activeOpacity={0.65}
-      style={[
+      style={({ pressed }) => [
         styles.menuRow,
         !isLast && {
           borderBottomWidth: StyleSheet.hairlineWidth,
           borderBottomColor: colors.borderSubtle,
         },
+        pressed ? { opacity: 0.78 } : null,
       ]}
       accessibilityRole="button"
       accessibilityLabel={title}
@@ -81,7 +81,7 @@ const MenuRow: React.FC<MenuRowProps> = ({
         ) : null}
         <Ionicons name="chevron-forward" size={18} color={colors.textDisabled} />
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 };
 
@@ -101,19 +101,12 @@ export const MoreScreen: React.FC = () => {
 
   return (
     <ScreenWrapper>
-      <Header showAccountPicker={false} />
+      <Header showAccountPicker={false} title="More" />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
         <View style={styles.container}>
-        <View style={styles.headingBlock}>
-          <Text style={[styles.screenTitle, { color: colors.textPrimary }]}>More</Text>
-          <Text style={[styles.screenSubtitle, { color: colors.textMuted }]}>
-            Analytics, goals, automation, and workspace settings
-          </Text>
-        </View>
-
         {/* User Profile Card */}
         <Card
           onPress={() => {
@@ -151,6 +144,7 @@ export const MoreScreen: React.FC = () => {
         {activeWorkspace ? (
           <Card
             variant="subtle"
+            accentFragment
             onPress={() => {
               haptics.light();
               navigation.navigate("Accounts");
@@ -286,21 +280,11 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.huge,
   },
   container: {
-    paddingHorizontal: spacing.base,
-    paddingTop: spacing.sm,
-  },
-  headingBlock: {
-    marginBottom: spacing.base,
-  },
-  screenTitle: {
-    ...typography.heading,
-  },
-  screenSubtitle: {
-    ...typography.caption,
-    marginTop: 2,
+    paddingHorizontal: 14,
+    paddingTop: 10,
   },
   profileCard: {
-    marginBottom: spacing.md,
+    marginBottom: 10,
   },
   profileRow: {
     flexDirection: "row",
@@ -337,7 +321,7 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   activeAccountCard: {
-    marginBottom: spacing.lg,
+    marginBottom: 14,
   },
   activeAccountRow: {
     flexDirection: "row",
@@ -374,20 +358,20 @@ const styles = StyleSheet.create({
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 0.7,
-    marginBottom: spacing.xs,
+    marginBottom: spacing.sm,
     marginLeft: spacing.xs,
   },
   menuCard: {
     padding: 0,
     overflow: "hidden",
-    marginBottom: spacing.lg,
+    marginBottom: 14,
   },
   menuRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.base,
-    minHeight: 60,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    minHeight: 54,
     gap: spacing.md,
   },
   iconBox: {

@@ -12,6 +12,7 @@ import {
 import { formatMoney } from "@/lib/utils/currency";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { LedgerCardFragment } from "@/components/shared/ledger-accent";
 import {
   Card,
   CardContent,
@@ -130,14 +131,14 @@ export function LoanCalculator() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Parameters Form */}
       <div className="lg:col-span-6 space-y-6">
-        <Card className="border-border/60">
-          <CardHeader className="pb-4 border-b border-border/40">
+        <Card className="border-[var(--border-subtle)]">
+          <CardHeader className="pb-4 border-b border-[var(--border-subtle)]">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                <Receipt className="w-5 h-5" />
+              <div className="p-2 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                <Receipt className="w-4 h-4" />
               </div>
               <div>
-                <CardTitle className="text-lg">Loan & Repayment Parameters</CardTitle>
+                <CardTitle className="text-base">Loan &amp; Repayment Parameters</CardTitle>
                 <CardDescription className="text-xs">
                   Estimate personal IOUs, vehicle, student, or bank loans
                 </CardDescription>
@@ -148,7 +149,7 @@ export function LoanCalculator() {
           <CardContent className="pt-4 space-y-4">
             {/* Currency Selector */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground">
+              <Label className="text-xs font-medium text-[var(--muted-foreground)]">
                 Currency
               </Label>
               <SearchableCurrencySelect
@@ -159,15 +160,15 @@ export function LoanCalculator() {
 
             {/* Principal */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground flex items-center justify-between">
+              <Label className="text-xs font-medium text-[var(--muted-foreground)] flex items-center justify-between">
                 <span>Principal Loan Amount</span>
-                <span className="text-muted-foreground/70">
+                <span className="opacity-80 tabular-nums">
                   {formatMoney(principal, currency)}
                 </span>
               </Label>
               <div className="relative">
-                <div className="absolute left-3 top-2.5 h-4 w-4 flex items-center justify-center text-muted-foreground pointer-events-none">
-                  <CurrencyIcon currency={currency} className="h-4 w-4 text-muted-foreground" />
+                <div className="absolute left-3 top-2.5 h-4 w-4 flex items-center justify-center text-[var(--muted-foreground)] pointer-events-none">
+                  <CurrencyIcon currency={currency} className="h-4 w-4 text-[var(--muted-foreground)]" />
                 </div>
                 <Input
                   type="number"
@@ -185,7 +186,7 @@ export function LoanCalculator() {
                     key={preset}
                     type="button"
                     onClick={() => setPrincipalStr(preset.toString())}
-                    className="text-xs px-2 py-0.5 rounded bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors border border-border/40"
+                    className="cursor-pointer text-xs px-2 py-0.5 rounded-md bg-[var(--background)] hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors border border-[var(--border-subtle)]"
                   >
                     +{preset >= 1000 ? `${preset / 1000}k` : preset}
                   </button>
@@ -195,14 +196,14 @@ export function LoanCalculator() {
 
             {/* Interest Rate */}
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-muted-foreground flex items-center justify-between">
+              <Label className="text-xs font-medium text-[var(--muted-foreground)] flex items-center justify-between">
                 <span>Annual Interest Rate (% APR)</span>
-                <span className="text-xs text-muted-foreground/80">
+                <span className="text-xs opacity-80">
                   Set 0% for interest-free loans / IOUs
                 </span>
               </Label>
               <div className="relative">
-                <Percent className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Percent className="absolute left-3 top-2.5 h-4 w-4 text-[var(--muted-foreground)]" />
                 <Input
                   type="number"
                   min="0"
@@ -220,7 +221,7 @@ export function LoanCalculator() {
                     key={presetRate}
                     type="button"
                     onClick={() => setRateStr(presetRate.toString())}
-                    className="text-xs px-2 py-0.5 rounded bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors border border-border/40"
+                    className="cursor-pointer text-xs px-2 py-0.5 rounded-md bg-[var(--background)] hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors border border-[var(--border-subtle)]"
                   >
                     {presetRate}%
                   </button>
@@ -231,7 +232,7 @@ export function LoanCalculator() {
             {/* Term Months */}
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">
+                <Label className="text-xs font-medium text-[var(--muted-foreground)]">
                   Term Duration
                 </Label>
                 <div className="relative">
@@ -244,7 +245,7 @@ export function LoanCalculator() {
                     value={termMonthsStr}
                     onChange={(e) => setTermMonthsStr(e.target.value)}
                   />
-                  <span className="absolute right-3 top-2.5 text-xs text-muted-foreground pointer-events-none">
+                  <span className="absolute right-3 top-2.5 text-xs text-[var(--muted-foreground)] pointer-events-none">
                     months
                   </span>
                 </div>
@@ -252,7 +253,7 @@ export function LoanCalculator() {
 
               {/* Payment Frequency */}
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-muted-foreground">
+                <Label className="text-xs font-medium text-[var(--muted-foreground)]">
                   Payment Frequency
                 </Label>
                 <Select
@@ -286,7 +287,7 @@ export function LoanCalculator() {
                   key={term.months}
                   type="button"
                   onClick={() => setTermMonthsStr(term.months.toString())}
-                  className="text-xs px-2 py-0.5 rounded bg-muted/60 hover:bg-muted text-muted-foreground hover:text-foreground transition-colors border border-border/40"
+                  className="cursor-pointer text-xs px-2 py-0.5 rounded-md bg-[var(--background)] hover:bg-[var(--surface-muted)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors border border-[var(--border-subtle)]"
                 >
                   {term.label}
                 </button>
@@ -298,11 +299,11 @@ export function LoanCalculator() {
 
       {/* Output & Breakdown */}
       <div className="lg:col-span-6 space-y-6">
-        <Card className="border-border/60 bg-gradient-to-b from-card to-muted/20">
-          <CardHeader className="pb-3 border-b border-border/40">
+        <Card className="border-[var(--border-subtle)]">
+          <CardHeader className="pb-3 border-b border-[var(--border-subtle)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Scale className="w-5 h-5 text-primary" />
+                <Scale className="w-4 h-4 text-[var(--accent)]" />
                 <CardTitle className="text-base">Amortization Summary</CardTitle>
               </div>
               <Button
@@ -313,7 +314,7 @@ export function LoanCalculator() {
               >
                 {isCopied ? (
                   <>
-                    <Check className="w-3.5 h-3.5 text-emerald-500" />
+                    <Check className="w-3.5 h-3.5 text-[var(--accent)]" />
                     <span>Copied</span>
                   </>
                 ) : (
@@ -328,23 +329,26 @@ export function LoanCalculator() {
 
           <CardContent className="pt-5 space-y-6">
             {/* Primary Result Banner */}
-            <div className="p-4 rounded-xl bg-primary/5 border border-primary/20 text-center">
-              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <div className="relative overflow-hidden p-4 rounded-xl bg-[var(--background)]/75 border border-[var(--accent)]/20 text-center">
+              <LedgerCardFragment />
+              <div className="relative z-10">
+              <span className="text-xs font-medium text-[var(--muted-foreground)] tracking-wide">
                 Estimated {frequency.charAt(0).toUpperCase() + frequency.slice(1)} Payment
               </span>
-              <div className="text-3xl sm:text-4xl font-bold font-mono text-primary mt-1">
+              <div className="text-3xl sm:text-4xl font-semibold font-mono tabular-nums text-[var(--accent)] mt-1">
                 {formatMoney(calculation.payment, currency)}
               </div>
-              <p className="text-xs text-muted-foreground mt-1">
+              <p className="text-xs text-[var(--muted-foreground)] mt-1">
                 over {calculation.totalPeriods} total payments ({termMonths} months)
               </p>
+              </div>
             </div>
 
             {/* Secondary Metrics */}
             <div className="grid grid-cols-2 gap-3">
-              <div className="p-3 rounded-lg border border-border/40 bg-card">
-                <span className="text-xs text-muted-foreground">Total Interest</span>
-                <p className="text-lg font-semibold font-mono text-foreground mt-0.5">
+              <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/55">
+                <span className="text-xs text-[var(--muted-foreground)]">Total Interest</span>
+                <p className="text-lg font-semibold font-mono tabular-nums text-[var(--foreground)] mt-0.5">
                   {formatMoney(calculation.totalInterest, currency)}
                 </p>
                 <Badge variant="neutral" className="mt-1 text-[10px] font-mono">
@@ -352,12 +356,12 @@ export function LoanCalculator() {
                 </Badge>
               </div>
 
-              <div className="p-3 rounded-lg border border-border/40 bg-card">
-                <span className="text-xs text-muted-foreground">Total Repayment</span>
-                <p className="text-lg font-semibold font-mono text-foreground mt-0.5">
+              <div className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/55">
+                <span className="text-xs text-[var(--muted-foreground)]">Total Repayment</span>
+                <p className="text-lg font-semibold font-mono tabular-nums text-[var(--foreground)] mt-0.5">
                   {formatMoney(calculation.totalRepayment, currency)}
                 </p>
-                <span className="text-[11px] text-muted-foreground mt-1 block">
+                <span className="text-[11px] text-[var(--muted-foreground)] mt-1 block">
                   Principal + Interest
                 </span>
               </div>
@@ -365,31 +369,31 @@ export function LoanCalculator() {
 
             {/* Visual Balance Bar */}
             <div className="space-y-2">
-              <div className="flex justify-between text-xs text-muted-foreground">
+              <div className="flex justify-between text-xs text-[var(--muted-foreground)]">
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-primary inline-block" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] inline-block" />
                   Principal: {calculation.principalPercent.toFixed(1)}%
                 </span>
                 <span className="flex items-center gap-1.5">
-                  <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-[var(--warning)] inline-block" />
                   Interest: {calculation.interestPercent.toFixed(1)}%
                 </span>
               </div>
-              <div className="h-3 w-full bg-muted rounded-full overflow-hidden flex">
+              <div className="h-2.5 w-full bg-[var(--surface-muted)] rounded-full overflow-hidden flex">
                 <div
-                  className="bg-primary h-full transition-all duration-300"
+                  className="bg-[var(--accent)] h-full transition-all duration-300"
                   style={{ width: `${calculation.principalPercent}%` }}
                 />
                 <div
-                  className="bg-amber-500 h-full transition-all duration-300"
+                  className="bg-[var(--warning)] h-full transition-all duration-300"
                   style={{ width: `${calculation.interestPercent}%` }}
                 />
               </div>
             </div>
 
             {/* Financial Tips */}
-            <div className="p-3.5 rounded-lg bg-muted/40 border border-border/40 text-xs text-muted-foreground flex gap-2.5 items-start">
-              <HelpCircle className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <div className="p-3.5 rounded-xl bg-[var(--background)]/65 border border-[var(--border-subtle)] text-xs text-[var(--muted-foreground)] flex gap-2.5 items-start">
+              <HelpCircle className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5" />
               <p>
                 Making extra lump-sum payments directly toward the principal can
                 drastically shorten the payoff duration and reduce overall interest expense.

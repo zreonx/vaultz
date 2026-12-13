@@ -306,21 +306,21 @@ export function StandardCalculator() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Main Calculator */}
       <div className="lg:col-span-7 xl:col-span-8 flex flex-col items-center">
-        <Card className="w-full max-w-md shadow-md border-border/60">
-          <CardHeader className="pb-3 border-b border-border/40">
+        <Card className="w-full max-w-md border-[var(--border-subtle)]">
+          <CardHeader className="pb-3 border-b border-[var(--border-subtle)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="p-2 rounded-lg bg-primary/10 text-primary">
-                  <CalcIcon className="w-5 h-5" />
+                <div className="p-2 rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
+                  <CalcIcon className="w-4 h-4" />
                 </div>
                 <div>
-                  <CardTitle className="text-lg">Standard Calculator</CardTitle>
+                  <CardTitle className="text-base">Standard Calculator</CardTitle>
                   <CardDescription className="text-xs">
-                    Quick financial math & arithmetic
+                    Quick financial math &amp; arithmetic
                   </CardDescription>
                 </div>
               </div>
-              <Badge variant="neutral" className="text-xs font-mono">
+              <Badge variant="neutral" className="text-[11px] font-mono">
                 Keyboard Active
               </Badge>
             </div>
@@ -328,8 +328,8 @@ export function StandardCalculator() {
 
           <CardContent className="pt-4 pb-6 space-y-4">
             {/* Screen / Display */}
-            <div className="bg-muted/50 rounded-xl p-4 border border-border/40 flex flex-col items-end justify-between min-h-[100px] text-right">
-              <span className="text-xs font-mono text-muted-foreground h-5 overflow-hidden text-ellipsis whitespace-nowrap max-w-full">
+            <div className="bg-[var(--background)]/75 rounded-xl p-4 border border-[var(--border-subtle)] flex flex-col items-end justify-between min-h-[100px] text-right">
+              <span className="text-xs font-mono text-[var(--muted-foreground)] h-5 overflow-hidden text-ellipsis whitespace-nowrap max-w-full">
                 {expression || "\u00A0"}
               </span>
               <div className="flex items-baseline justify-between w-full mt-1">
@@ -337,17 +337,17 @@ export function StandardCalculator() {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                    className="h-8 w-8 text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                     onClick={handleCopy}
                   >
                     {isCopied ? (
-                      <Check className="w-4 h-4 text-emerald-500" />
+                      <Check className="w-4 h-4 text-[var(--accent)]" />
                     ) : (
                       <Copy className="w-4 h-4" />
                     )}
                   </Button>
                 </SimpleTooltip>
-                <span className="text-3xl sm:text-4xl font-semibold font-mono tracking-tight text-foreground truncate max-w-[280px]">
+                <span className="text-3xl sm:text-4xl font-semibold font-mono tracking-tight text-[var(--foreground)] tabular-nums truncate max-w-[280px]">
                   {display}
                 </span>
               </div>
@@ -358,7 +358,7 @@ export function StandardCalculator() {
               {/* Row 1 */}
               <Button
                 variant="outline"
-                className="h-13 text-base font-medium text-destructive hover:text-destructive hover:bg-destructive/10"
+                className="h-13 text-base font-medium text-[var(--danger)] hover:text-[var(--danger)] hover:bg-[var(--danger-soft)]"
                 onClick={handleClear}
               >
                 AC
@@ -381,7 +381,7 @@ export function StandardCalculator() {
               </Button>
               <Button
                 variant="secondary"
-                className="h-13 text-lg font-semibold bg-primary/10 hover:bg-primary/20 text-primary"
+                className="h-13 text-lg font-semibold bg-[var(--accent-soft)] hover:opacity-85 text-[var(--accent)]"
                 onClick={() => handleOperator("÷")}
               >
                 ÷
@@ -411,7 +411,7 @@ export function StandardCalculator() {
               </Button>
               <Button
                 variant="secondary"
-                className="h-13 text-lg font-semibold bg-primary/10 hover:bg-primary/20 text-primary"
+                className="h-13 text-lg font-semibold bg-[var(--accent-soft)] hover:opacity-85 text-[var(--accent)]"
                 onClick={() => handleOperator("×")}
               >
                 ×
@@ -441,7 +441,7 @@ export function StandardCalculator() {
               </Button>
               <Button
                 variant="secondary"
-                className="h-13 text-lg font-semibold bg-primary/10 hover:bg-primary/20 text-primary"
+                className="h-13 text-lg font-semibold bg-[var(--accent-soft)] hover:opacity-85 text-[var(--accent)]"
                 onClick={() => handleOperator("−")}
               >
                 −
@@ -471,7 +471,7 @@ export function StandardCalculator() {
               </Button>
               <Button
                 variant="secondary"
-                className="h-13 text-lg font-semibold bg-primary/10 hover:bg-primary/20 text-primary"
+                className="h-13 text-lg font-semibold bg-[var(--accent-soft)] hover:opacity-85 text-[var(--accent)]"
                 onClick={() => handleOperator("+")}
               >
                 +
@@ -500,7 +500,7 @@ export function StandardCalculator() {
                 .
               </Button>
               <Button
-                className="h-13 text-lg font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow"
+                className="h-13 text-lg font-semibold"
                 onClick={handleCalculate}
               >
                 =
@@ -512,18 +512,18 @@ export function StandardCalculator() {
 
       {/* History Tape */}
       <div className="lg:col-span-5 xl:col-span-4">
-        <Card className="h-full border-border/60">
-          <CardHeader className="pb-3 border-b border-border/40">
+        <Card className="h-full border-[var(--border-subtle)]">
+          <CardHeader className="pb-3 border-b border-[var(--border-subtle)]">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-muted-foreground" />
+                <Clock className="w-4 h-4 text-[var(--muted-foreground)]" />
                 <CardTitle className="text-base">History Tape</CardTitle>
               </div>
               {history.length > 0 && (
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-xs text-muted-foreground hover:text-destructive gap-1 px-2"
+                  className="h-7 text-xs text-[var(--muted-foreground)] hover:text-[var(--danger)] gap-1 px-2"
                   onClick={() => setHistory([])}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
@@ -538,10 +538,10 @@ export function StandardCalculator() {
 
           <CardContent className="pt-4">
             {history.length === 0 ? (
-              <div className="py-12 text-center text-muted-foreground">
+              <div className="py-12 text-center text-[var(--muted-foreground)]">
                 <RotateCcw className="w-8 h-8 mx-auto mb-2 opacity-30" />
                 <p className="text-sm font-medium">No calculations yet</p>
-                <p className="text-xs text-muted-foreground/80 mt-1">
+                <p className="text-xs opacity-80 mt-1">
                   Evaluated equations will appear here for easy reference.
                 </p>
               </div>
@@ -551,19 +551,19 @@ export function StandardCalculator() {
                   <button
                     key={item.id}
                     onClick={() => recallHistory(item)}
-                    className="w-full text-left p-3 rounded-lg border border-border/40 hover:border-primary/40 hover:bg-muted/40 transition-colors group cursor-pointer"
+                    className="w-full text-left p-3 rounded-xl border border-[var(--border-subtle)] hover:border-[var(--accent)]/50 hover:bg-[var(--surface-muted)]/40 transition-colors group cursor-pointer"
                   >
-                    <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                    <div className="flex items-center justify-between text-xs text-[var(--muted-foreground)] mb-1">
                       <span className="font-mono text-ellipsis overflow-hidden pr-2">
                         {item.expression}
                       </span>
                       <span className="shrink-0">{item.timestamp}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="text-lg font-semibold font-mono text-foreground group-hover:text-primary transition-colors">
+                      <span className="text-lg font-semibold font-mono tabular-nums text-[var(--foreground)] group-hover:text-[var(--accent)] transition-colors">
                         = {item.result}
                       </span>
-                      <span className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                      <span className="text-xs text-[var(--muted-foreground)] opacity-0 group-hover:opacity-100 transition-opacity">
                         Recall
                       </span>
                     </div>

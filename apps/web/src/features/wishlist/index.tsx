@@ -27,6 +27,8 @@ import {
   type WishlistItemResponse,
 } from "@/types/api";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { LedgerCardFragment } from "@/components/shared/ledger-accent";
+import { PageHeader } from "@/components/shared/page-header";
 import { SearchableCurrencySelect } from "@/components/shared/searchable-currency-select";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -360,21 +362,22 @@ export function WishlistFeatureView() {
   const purchaseAccount = accounts.find((a) => a.id === purchaseAccountId);
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight">Wishlist</h2>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {activeWorkspace
-              ? `Plan upcoming purchases and convert bought items into expenses for ${activeWorkspace.name}.`
-              : "Track planned purchases, compare priorities, and log bought items straight to your ledger."}
-          </p>
-        </div>
-        <Button onClick={openCreateDialog}>
-          <Plus className="h-4 w-4" />
-          Add Wishlist Item
-        </Button>
-      </div>
+    <div className="space-y-5">
+      <PageHeader
+        title="Wishlist"
+        contextBadge={activeWorkspace?.name}
+        description={
+          activeWorkspace
+            ? `Plan upcoming purchases and convert bought items into expenses for ${activeWorkspace.name}.`
+            : "Track planned purchases, compare priorities, and log bought items straight to your ledger."
+        }
+        actions={
+          <Button size="sm" onClick={openCreateDialog} className="gap-1.5">
+            <Plus className="h-3.5 w-3.5" />
+            Add Wishlist Item
+          </Button>
+        }
+      />
 
       {/* KPI Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-3">
@@ -390,8 +393,9 @@ export function WishlistFeatureView() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader className="pb-2">
+        <Card className="relative overflow-hidden border-[var(--accent)]/20">
+          <LedgerCardFragment />
+          <CardHeader className="relative z-10 pb-2">
             <CardDescription>
               Estimated Wanted Total ({stats.baseCurr})
             </CardDescription>
@@ -399,7 +403,7 @@ export function WishlistFeatureView() {
               {formatMoney(stats.estimatedTotal, stats.baseCurr)}
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-xs text-[var(--muted-foreground)]">
+          <CardContent className="relative z-10 text-xs text-[var(--muted-foreground)]">
             {stats.hasOtherCurrencies
               ? "Excludes items in other currencies"
               : "Ready for budget planning"}

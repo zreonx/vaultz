@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="vaultz-arm-left" x1="156" y1="168" x2="256" y2="348" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#48B593" />
+      <stop offset="58%" stop-color="#276B55" />
+      <stop offset="100%" stop-color="#10362A" />
+    </linearGradient>
+    <linearGradient id="vaultz-arm-right" x1="252" y1="352" x2="360" y2="164" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D7B62" />
+      <stop offset="52%" stop-color="#479980" />
+      <stop offset="100%" stop-color="#84F0CB" />
+    </linearGradient>
+    <linearGradient id="vaultz-dot" x1="238" y1="154" x2="274" y2="196" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BFFAE4" />
+      <stop offset="100%" stop-color="#479980" />
+    </linearGradient>
+  </defs>
+
+  <line
+    x1="156"
+    y1="168"
+    x2="256"
+    y2="348"
+    stroke="url(#vaultz-arm-left)"
+    stroke-width="60"
+    stroke-linecap="round"
+  />
+  <line
+    x1="256"
+    y1="348"
+    x2="356"
+    y2="168"
+    stroke="url(#vaultz-arm-right)"
+    stroke-width="60"
+    stroke-linecap="round"
+  />
+  <circle cx="256" cy="174" r="24" fill="url(#vaultz-dot)" />
+</svg>

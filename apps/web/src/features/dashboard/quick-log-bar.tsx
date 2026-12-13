@@ -274,12 +274,12 @@ export function QuickLogBar({ account }: QuickLogBarProps) {
 
   return (
     <>
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3.5">
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-          <div className="flex items-center gap-2">
-            <Zap className="h-4 w-4 text-[var(--accent)]" />
-            <h3 className="text-sm font-semibold text-[var(--foreground)]">
-              1-Tap Quick Log
+      <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-4 py-3">
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5">
+            <Zap className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <h3 className="text-xs font-medium tracking-wide text-[var(--muted-foreground)]">
+              Quick Log
             </h3>
             {!hasSavedPresets && !isLoading && (
               <Badge variant="neutral" className="text-[10px]">
@@ -302,7 +302,7 @@ export function QuickLogBar({ account }: QuickLogBarProps) {
         {isLoading ? (
           <div className="flex flex-wrap gap-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={i} className="h-9 w-36 rounded-xl" />
+              <Skeleton key={i} className="h-8 w-36 rounded-lg" />
             ))}
           </div>
         ) : (
@@ -316,7 +316,7 @@ export function QuickLogBar({ account }: QuickLogBarProps) {
                   type="button"
                   disabled={quickLogMutation.isPending}
                   onClick={() => handleQuickLogClick(item)}
-                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--foreground)] transition-all hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]/30 disabled:opacity-60 cursor-pointer"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--background)]/75 px-2.5 py-1 text-xs font-medium text-[var(--foreground)] transition-all hover:border-[var(--accent)]/40 hover:bg-[var(--accent-soft)]/35 disabled:opacity-60"
                 >
                   {isLoggingThis ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--accent)]" />
@@ -378,7 +378,7 @@ export function QuickLogBar({ account }: QuickLogBarProps) {
                   return (
                     <div
                       key={row.localId}
-                      className="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-3 space-y-2.5"
+                      className="rounded-xl border border-[var(--border-subtle)] bg-[var(--background)]/65 p-3 space-y-2.5"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">

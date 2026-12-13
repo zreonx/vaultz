@@ -69,16 +69,16 @@ export function Button({
     switch (size) {
       case "sm":
         return {
-          paddingVertical: 5,
+          paddingVertical: 6,
           paddingHorizontal: 12,
-          minHeight: 30,
+          minHeight: 34,
           borderRadius: radii.md,
         };
       case "lg":
         return {
-          paddingVertical: 14,
+          paddingVertical: 12,
           paddingHorizontal: spacing.xl,
-          minHeight: 50,
+          minHeight: 48,
           borderRadius: radii.md,
         };
       case "md":

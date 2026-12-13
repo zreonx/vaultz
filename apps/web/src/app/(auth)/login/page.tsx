@@ -10,8 +10,7 @@ import { AlertCircle, Eye, EyeOff, KeyRound, Lock, ShieldCheck } from "lucide-re
 import { useLoginMutation, useVerifyTwoFactorMutation } from "@/hooks/use-auth";
 import { setAuthToken } from "@/lib/api/client";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { VaultzLogo } from "@/components/shared/vaultz-logo";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -48,7 +47,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -104,25 +102,18 @@ export default function LoginPage() {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-md border-[var(--border-subtle)] bg-[var(--surface)] shadow-sm">
+    <Card className="mx-auto w-full max-w-md border-[var(--border)] bg-[var(--surface)] shadow-xs">
       <CardHeader className="space-y-2">
         <div className="flex items-center justify-between">
           <Link
             href="/"
             className="inline-flex items-center gap-2 text-sm font-semibold tracking-tight"
           >
-            <Avatar className="h-7 w-7 rounded-lg">
-              <AvatarFallback className="rounded-lg bg-[var(--accent)] text-xs text-[var(--accent-foreground)] font-bold">
-                V
-              </AvatarFallback>
-            </Avatar>
+            <VaultzLogo size={28} />
             <span>Vaultz</span>
           </Link>
-          <Badge variant="default" className="text-[11px] font-medium">
-            {twoFactorData ? "2-Factor Verification" : "Secure Sign In"}
-          </Badge>
         </div>
-        <CardTitle className="pt-2 text-xl font-bold tracking-tight">
+        <CardTitle className="pt-1 text-xl font-semibold tracking-[-0.02em]">
           {twoFactorData ? "Two-Factor Authentication" : "Welcome back"}
         </CardTitle>
         <CardDescription className="text-xs text-[var(--muted-foreground)] leading-relaxed">

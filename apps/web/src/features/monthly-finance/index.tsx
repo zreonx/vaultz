@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  Sparkles,
   Plus,
   Building2,
   Calendar,
@@ -11,6 +10,7 @@ import { useCurrentUser } from "@/hooks/use-auth";
 import { useWorkspace } from "@/context/workspace-context";
 import { useAccounts } from "@/hooks/use-accounts";
 import { AuthRequiredBanner } from "@/components/shared/auth-required-banner";
+import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -35,34 +35,30 @@ export function MonthlyFinanceFeatureView() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Page Header */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-bold tracking-tight">
-              Monthly Finance & Funds Partition
-            </h2>
-            {activeWorkspace && (
-              <Badge variant="neutral" className="text-xs font-semibold">
-                {activeWorkspace.name} ({activeWorkspace.currencyCode})
-              </Badge>
-            )}
-          </div>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {activeWorkspace
-              ? `Discipline-first budgeting: purpose vaults & monthly spending budgets for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
-              : "Discipline-first budgeting: wall off protected savings vaults and partition active monthly spending budgets."}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Badge variant="neutral" className="gap-1.5 py-1 px-3 text-xs font-semibold tabular-nums">
-            <Calendar className="h-3.5 w-3.5 text-indigo-500" />
+      <PageHeader
+        title="Monthly Finance & Funds Partition"
+        contextBadge={
+          activeWorkspace
+            ? `${activeWorkspace.name} (${activeWorkspace.currencyCode})`
+            : undefined
+        }
+        description={
+          activeWorkspace
+            ? `Discipline-first budgeting: purpose vaults & monthly spending budgets for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
+            : "Discipline-first budgeting: wall off protected savings vaults and partition active monthly spending budgets."
+        }
+        actions={
+          <Badge
+            variant="neutral"
+            className="gap-1.5 border border-[var(--border-subtle)] bg-[var(--surface)] px-3 py-1 text-xs font-medium text-[var(--foreground)] tabular-nums"
+          >
+            <Calendar className="h-3.5 w-3.5 text-[var(--accent)]" />
             {currentMonthName} {currentYear}
           </Badge>
-        </div>
-      </div>
+        }
+      />
 
       {isLoadingAccounts ? (
         <div className="space-y-4">

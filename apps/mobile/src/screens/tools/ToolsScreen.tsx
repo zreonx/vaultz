@@ -6,6 +6,7 @@ import {
   ScrollView,
   TouchableOpacity,
   ActivityIndicator,
+  Pressable,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
@@ -389,7 +390,7 @@ export const ToolsScreen: React.FC = () => {
         style={[
           styles.tabBar,
           {
-            backgroundColor: isDark ? colors.surfaceSubtle : colors.surfaceMuted,
+            backgroundColor: colors.surfaceMuted,
             borderColor: colors.borderSubtle,
           },
         ]}
@@ -404,22 +405,27 @@ export const ToolsScreen: React.FC = () => {
         ).map((t) => {
           const isActive = activeTab === t.id;
           return (
-            <PressableScale
+            <Pressable
               key={t.id}
-              style={[
+              style={({ pressed }) => [
                 styles.tabBtn,
-                isActive && [
-                  styles.tabBtnActive,
-                  {
-                    backgroundColor: colors.surface,
-                    borderColor: colors.borderSubtle,
-                  },
-                ],
+                isActive
+                  ? {
+                      backgroundColor: colors.surface,
+                      borderColor: colors.border,
+                    }
+                  : {
+                      backgroundColor: 'transparent',
+                      borderColor: 'transparent',
+                    },
+                pressed ? { opacity: 0.75 } : null,
               ]}
               onPress={() => {
                 haptics.selection();
                 setActiveTab(t.id);
               }}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: isActive }}
             >
               <Ionicons
                 name={t.icon}
@@ -434,10 +440,11 @@ export const ToolsScreen: React.FC = () => {
                     fontWeight: isActive ? '700' : '500',
                   },
                 ]}
+                numberOfLines={1}
               >
                 {t.label}
               </Text>
-            </PressableScale>
+            </Pressable>
           );
         })}
       </View>
@@ -1077,27 +1084,25 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.base,
     marginTop: spacing.sm,
     marginBottom: spacing.xs,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-    padding: 3,
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 4,
+    gap: 4,
   },
   tabBtn: {
     flex: 1,
+    minHeight: 38,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
-    paddingVertical: 7,
-    borderRadius: radius.full,
-  },
-  tabBtnActive: {
-    borderWidth: StyleSheet.hairlineWidth,
-    elevation: 0,
+    borderRadius: 10,
+    borderWidth: 1,
+    paddingHorizontal: 4,
   },
   tabText: {
     ...typography.caption,
     fontSize: 11,
-    fontWeight: '600',
   },
   scrollContainer: {
     padding: spacing.base,

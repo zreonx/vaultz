@@ -1,6 +1,9 @@
 import React, { useEffect } from 'react';
-import { StyleSheet, Platform, Dimensions, View } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { StyleSheet, Platform, Dimensions, View, Pressable } from 'react-native';
+import {
+  createBottomTabNavigator,
+  type BottomTabBarButtonProps,
+} from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useTutorial } from '@/context/TutorialContext';
@@ -24,18 +27,44 @@ export type MainTabParamList = {
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
+const CleanTabBarButton: React.FC<BottomTabBarButtonProps> = ({
+  children,
+  onPress,
+  onLongPress,
+  accessibilityLabel,
+  accessibilityState,
+  testID,
+}) => {
+  return (
+    <Pressable
+      onPress={onPress as any}
+      onLongPress={onLongPress as any}
+      accessibilityRole="tab"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityState={accessibilityState}
+      testID={testID}
+      style={({ pressed }) => [
+        styles.tabButton,
+        pressed ? { opacity: 0.72 } : null,
+      ]}
+    >
+      {children}
+    </Pressable>
+  );
+};
+
 export const MainTabNavigator: React.FC = () => {
   const insets = useSafeAreaInsets();
   const { registerTargetRect } = useTutorial();
   const { unreadNotificationsCount } = useWorkspace();
   const { colors } = useTheme();
 
-  // Bottom padding to clear Android navigation buttons (back, home, recent) & iOS home bar
+  // Comfortable clearance above Android 3-button nav or iOS home indicator
   const bottomPadding = Math.max(
     insets.bottom,
     Platform.OS === 'android' ? 12 : 8
   );
-  const tabHeight = 58 + bottomPadding;
+  const tabHeight = 56 + bottomPadding;
   const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
   useEffect(() => {
@@ -61,9 +90,11 @@ export const MainTabNavigator: React.FC = () => {
             paddingBottom: bottomPadding,
           },
         ],
+        tabBarItemStyle: styles.tabBarItem,
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarLabelStyle: styles.tabBarLabel,
+        tabBarButton: (props) => <CleanTabBarButton {...props} />,
         tabBarIcon: ({ focused, color }) => {
           let iconName: keyof typeof Ionicons.glyphMap = 'ellipse-outline';
 
@@ -86,12 +117,7 @@ export const MainTabNavigator: React.FC = () => {
           }
 
           return (
-            <View
-              style={[
-                styles.iconContainer,
-                focused && { backgroundColor: colors.accentSoft },
-              ]}
-            >
+            <View style={styles.iconContainer}>
               <Ionicons name={iconName} size={20} color={color} />
               {route.name === 'More' && unreadNotificationsCount > 0 ? (
                 <View
@@ -146,20 +172,34 @@ export const MainTabNavigator: React.FC = () => {
 const styles = StyleSheet.create({
   tabBar: {
     borderTopWidth: StyleSheet.hairlineWidth,
+    paddingTop: 0,
+    paddingHorizontal: 6,
+    elevation: 0,
+    shadowOpacity: 0,
+  },
+  tabBarItem: {
+    paddingVertical: 0,
+    margin: 0,
+  },
+  tabButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
     paddingTop: 6,
+    paddingBottom: 2,
+    backgroundColor: 'transparent',
   },
   iconContainer: {
-    width: 42,
-    height: 28,
-    borderRadius: 14,
+    width: 30,
+    height: 24,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 2,
   },
   tabBadgeDot: {
     position: 'absolute',
-    top: 3,
-    right: 7,
+    top: 2,
+    right: 4,
     width: 8,
     height: 8,
     borderRadius: 4,
@@ -169,6 +209,7 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontSize: 10.5,
     fontWeight: '600',
-    letterSpacing: 0.15,
+    letterSpacing: 0.1,
+    marginTop: 1,
   },
 });

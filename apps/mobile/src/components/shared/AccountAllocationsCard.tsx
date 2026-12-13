@@ -30,7 +30,7 @@ import {
   MonthlyBudgetPlanDto,
 } from '@/types/api';
 
-const SLICE_PALETTE = ['#2A6B58', '#3B82F6', '#D97706', '#8B5CF6', '#0EA5E9', '#E06C6C'];
+const SLICE_PALETTE = ['#2A6B58', '#4A7C6F', '#64748B', '#B4690E', '#3B6E8C', '#B43C3C'];
 
 const VAULT_CATEGORIES: { value: AllocationCategory; label: string }[] = [
   { value: AllocationCategory.Emergency, label: 'Emergency' },
@@ -119,15 +119,15 @@ export const AccountAllocationsCard: React.FC<AccountAllocationsCardProps> = ({
     activeBudgetPlan,
   } = overview;
 
-  const planColor = isDark ? '#60A5FA' : '#2563EB';
-  const planSoft = isDark ? 'rgba(59, 130, 246, 0.14)' : 'rgba(37, 99, 235, 0.08)';
-  const planBorder = isDark ? 'rgba(96, 165, 250, 0.28)' : 'rgba(37, 99, 235, 0.2)';
+  const planColor = isDark ? '#94A3B8' : '#475569';
+  const planSoft = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(71, 85, 105, 0.08)';
+  const planBorder = isDark ? 'rgba(148, 163, 184, 0.28)' : 'rgba(71, 85, 105, 0.2)';
   const trackBg = isDark ? colors.surfaceSubtle : colors.surfaceMuted;
 
   return (
     <View style={styles.container}>
       {/* Partition Overview Card */}
-      <Card variant="surface" style={styles.card}>
+      <Card variant="surface" accentFragment style={styles.card}>
         <View style={styles.headerRow}>
           <View style={{ flex: 1 }}>
             <Text style={[styles.accountLabel, { color: colors.textMuted }]}>

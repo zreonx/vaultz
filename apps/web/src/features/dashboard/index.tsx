@@ -5,7 +5,6 @@ import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   ArrowRight,
-  CheckCircle2,
   PiggyBank,
   Plus,
   Wallet,
@@ -16,6 +15,8 @@ import { formatMoney } from "@/lib/utils/currency";
 import { useWorkspace } from "@/context/workspace-context";
 import { useCurrentUser } from "@/hooks/use-auth";
 import { DataTableShell } from "@/components/shared/data-table";
+import { LedgerCardFragment } from "@/components/shared/ledger-accent";
+import { PageHeader } from "@/components/shared/page-header";
 import { QuickLogBar } from "@/features/dashboard/quick-log-bar";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -69,114 +70,114 @@ export function DashboardOverviewFeature() {
   const visibleRecentTransactions = summary?.recentTransactions ?? [];
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {/* Header */}
-      <section className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h2 className="text-2xl font-semibold tracking-tight">Overview</h2>
-            {activeWorkspace && (
-              <Badge variant="neutral" className="text-xs">
-                {activeWorkspace.name}
-              </Badge>
+      <PageHeader
+        title="Overview"
+        contextBadge={activeWorkspace?.name}
+        description={
+          activeWorkspace
+            ? `Account activity and monthly performance for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
+            : "Account activity and financial performance."
+        }
+        actions={
+          <>
+            {workspaces.length > 1 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => openTransferDialog(activeWorkspace?.id)}
+                className="gap-1.5"
+              >
+                <ArrowLeftRight className="h-3.5 w-3.5 text-[var(--accent)]" />
+                Transfer
+              </Button>
             )}
-          </div>
-          <p className="text-sm text-[var(--muted-foreground)]">
-            {activeWorkspace
-              ? `Account activity and financial performance for ${activeWorkspace.name} (${activeWorkspace.currencyCode}).`
-              : "Account activity and financial performance."}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {workspaces.length > 1 && (
             <Button
               type="button"
-              variant="outline"
               size="sm"
-              onClick={() => openTransferDialog(activeWorkspace?.id)}
+              data-tour="add-transaction-btn"
+              onClick={() => openCreateTransactionDialog()}
               className="gap-1.5"
             >
-              <ArrowLeftRight className="h-3.5 w-3.5 text-[var(--accent)]" />
-              Transfer
+              <Plus className="h-3.5 w-3.5" />
+              Add Transaction
             </Button>
-          )}
-          <Button
-            type="button"
-            size="sm"
-            data-tour="add-transaction-btn"
-            onClick={() => openCreateTransactionDialog()}
-            className="gap-1.5"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Add Transaction
-          </Button>
-        </div>
-      </section>
+          </>
+        }
+      />
 
       {/* Accounts Switcher Bar */}
       <section
         data-tour="accounts-bar"
-        className="space-y-3 rounded-2xl transition-all duration-300"
+        className="space-y-2 transition-all duration-300"
       >
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Wallet className="h-4 w-4 text-[var(--accent)]" />
-            <h3 className="text-sm font-semibold">
-              Your Accounts ({workspaces.length})
-            </h3>
+          <div className="flex items-center gap-1.5">
+            <Wallet className="h-3.5 w-3.5 text-[var(--accent)]" />
+            <h2 className="text-xs font-medium tracking-wide text-[var(--muted-foreground)]">
+              Accounts ({workspaces.length})
+            </h2>
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+        <div className="grid gap-2.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {isLoadingWorkspaces ? (
             Array.from({ length: 4 }).map((_, i) => (
-              <Card key={i} className="p-4 space-y-2">
+              <div
+                key={i}
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] p-3 space-y-1.5"
+              >
                 <div className="flex justify-between items-center">
-                  <Skeleton className="h-4 w-12 rounded-full" />
+                  <Skeleton className="h-4 w-12 rounded-md" />
                   <Skeleton className="h-3 w-16" />
                 </div>
                 <Skeleton className="h-4 w-28" />
                 <Skeleton className="h-5 w-20" />
-              </Card>
+              </div>
             ))
           ) : (
             workspaces.map((ws) => {
               const isSelected = selectedWorkspaceId === ws.id;
               return (
-                <Card
+                <button
                   key={ws.id}
+                  type="button"
                   onClick={() => setSelectedWorkspaceId(ws.id)}
-                  className={`cursor-pointer transition-all hover:border-[var(--accent)]/60 ${
+                  className={`cursor-pointer rounded-xl border p-3 text-left transition-all ${
                     isSelected
-                      ? "border-[var(--accent)] bg-[var(--accent-soft)]/25 ring-1 ring-[var(--accent)]"
-                      : ""
+                      ? "border-[var(--accent)]/75 bg-[var(--accent-soft)]/35 shadow-xs"
+                      : "border-[var(--border-subtle)] bg-[var(--surface)] hover:border-[var(--border)] hover:bg-[var(--surface-muted)]/30"
                   }`}
                 >
-                  <CardHeader className="space-y-1.5 p-4">
+                  <div className="space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <Badge variant="default" className="tabular-nums">
+                      <span className="font-mono text-[11px] font-medium text-[var(--muted-foreground)]">
                         {ws.currencyCode}
-                      </Badge>
+                      </span>
                       {isSelected ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--accent)]">
-                          <CheckCircle2 className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[var(--accent)]">
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]"
+                          />
                           Active
                         </span>
                       ) : (
-                        <span className="text-[11px] text-[var(--muted-foreground)]">
+                        <span className="truncate text-[11px] text-[var(--muted-foreground)]">
                           {ws.typeName}
                         </span>
                       )}
                     </div>
-                    <div className="truncate text-sm font-semibold">
+                    <div className="truncate text-[13px] font-semibold text-[var(--foreground)]">
                       {ws.name}
                     </div>
-                    <div className="text-base font-semibold tabular-nums">
+                    <div className="text-[15px] font-semibold tracking-tight tabular-nums text-[var(--foreground)]">
                       {formatMoney(ws.balance, ws.currencyCode)}
                     </div>
-                  </CardHeader>
-                </Card>
+                  </div>
+                </button>
               );
             })
           )}
@@ -186,98 +187,92 @@ export function DashboardOverviewFeature() {
       {/* 1-Tap Quick Log Shortcuts */}
       {activeWorkspace && <QuickLogBar account={activeWorkspace} />}
 
-      {/* KPI Metric Cards: Strictly Scoped to Active Account */}
+      {/* KPI Metric Strip: Strictly Scoped to Active Account */}
       {isLoadingSummary ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}>
-              <CardHeader className="p-5 space-y-2">
-                <Skeleton className="h-3.5 w-32" />
-                <Skeleton className="h-7 w-28 my-1" />
-              </CardHeader>
-            </Card>
+            <div key={i} className="p-4 space-y-1.5">
+              <Skeleton className="h-3.5 w-28" />
+              <Skeleton className="h-6 w-24 my-1" />
+              <Skeleton className="h-3 w-20" />
+            </div>
           ))}
         </div>
       ) : user && summary && summary.scopedAccount && activeWorkspace ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="p-5">
-              <CardDescription>
-                {activeWorkspace.name} Balance
-              </CardDescription>
-              <CardTitle className="text-xl tabular-nums">
-                {formatMoney(
-                  summary.scopedAccount.balance,
-                  summary.scopedAccount.currencyCode
-                )}
-              </CardTitle>
-              <p className="text-xs text-[var(--muted-foreground)]">
-                {summary.scopedAccount.typeName} ({summary.scopedAccount.currencyCode})
-              </p>
-            </CardHeader>
-          </Card>
+        <div className="relative overflow-hidden grid divide-y divide-[var(--border-subtle)] rounded-xl border border-[var(--accent)]/25 bg-[var(--surface)] sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-y-0">
+          <LedgerCardFragment />
+          <div className="relative z-10 p-4 space-y-0.5">
+            <p className="text-xs text-[var(--muted-foreground)]">
+              {activeWorkspace.name} Balance
+            </p>
+            <p className="text-xl font-semibold tracking-tight tabular-nums text-[var(--foreground)]">
+              {formatMoney(
+                summary.scopedAccount.balance,
+                summary.scopedAccount.currencyCode
+              )}
+            </p>
+            <p className="text-[11px] text-[var(--muted-foreground)]">
+              {summary.scopedAccount.typeName} · {summary.scopedAccount.currencyCode}
+            </p>
+          </div>
 
-          <Card>
-            <CardHeader className="p-5">
-              <CardDescription>
-                Monthly Income
-              </CardDescription>
-              <CardTitle className="text-xl text-[var(--accent)] tabular-nums">
-                +
-                {formatMoney(
-                  summary.scopedAccount.monthlyIncome,
-                  summary.scopedAccount.currencyCode
-                )}
-              </CardTitle>
-              <p className="text-xs text-[var(--muted-foreground)]">
-                Inflow to {activeWorkspace.name}
-              </p>
-            </CardHeader>
-          </Card>
+          <div className="relative z-10 p-4 space-y-0.5">
+            <p className="text-xs text-[var(--muted-foreground)]">
+              Income this month
+            </p>
+            <p className="text-xl font-semibold tracking-tight text-[var(--accent)] tabular-nums">
+              +
+              {formatMoney(
+                summary.scopedAccount.monthlyIncome,
+                summary.scopedAccount.currencyCode
+              )}
+            </p>
+            <p className="text-[11px] text-[var(--muted-foreground)]">
+              Inflow to {activeWorkspace.name}
+            </p>
+          </div>
 
-          <Card>
-            <CardHeader className="p-5">
-              <CardDescription>
-                Monthly Spending
-              </CardDescription>
-              <CardTitle className="text-xl text-[var(--danger)] tabular-nums">
-                -
-                {formatMoney(
-                  summary.scopedAccount.monthlyExpense,
-                  summary.scopedAccount.currencyCode
-                )}
-              </CardTitle>
-              <p className="text-xs text-[var(--muted-foreground)]">
-                Outflow from {activeWorkspace.name}
-              </p>
-            </CardHeader>
-          </Card>
+          <div className="relative z-10 p-4 space-y-0.5">
+            <p className="text-xs text-[var(--muted-foreground)]">
+              Spent this month
+            </p>
+            <p className="text-xl font-semibold tracking-tight text-[var(--danger)] tabular-nums">
+              -
+              {formatMoney(
+                summary.scopedAccount.monthlyExpense,
+                summary.scopedAccount.currencyCode
+              )}
+            </p>
+            <p className="text-[11px] text-[var(--muted-foreground)]">
+              Outflow from {activeWorkspace.name}
+            </p>
+          </div>
 
-          <Card>
-            <CardHeader className="p-5">
-              <CardDescription>Net Cash Flow</CardDescription>
-              <CardTitle
-                className={`text-xl tabular-nums ${
-                  summary.scopedAccount.monthlyNetCashFlow >= 0
-                    ? "text-[var(--accent)]"
-                    : "text-[var(--danger)]"
-                }`}
-              >
-                {summary.scopedAccount.monthlyNetCashFlow >= 0 ? "+" : ""}
-                {formatMoney(
-                  summary.scopedAccount.monthlyNetCashFlow,
-                  summary.scopedAccount.currencyCode
-                )}
-              </CardTitle>
-              <p className="text-xs text-[var(--muted-foreground)]">
-                Transfers: {formatMoney(summary.scopedAccount.monthlyTransfersVolume, summary.scopedAccount.currencyCode)}
-              </p>
-            </CardHeader>
-          </Card>
+          <div className="relative z-10 p-4 space-y-0.5">
+            <p className="text-xs text-[var(--muted-foreground)]">
+              Net cash flow
+            </p>
+            <p
+              className={`text-xl font-semibold tracking-tight tabular-nums ${
+                summary.scopedAccount.monthlyNetCashFlow >= 0
+                  ? "text-[var(--accent)]"
+                  : "text-[var(--danger)]"
+              }`}
+            >
+              {summary.scopedAccount.monthlyNetCashFlow >= 0 ? "+" : ""}
+              {formatMoney(
+                summary.scopedAccount.monthlyNetCashFlow,
+                summary.scopedAccount.currencyCode
+              )}
+            </p>
+            <p className="text-[11px] text-[var(--muted-foreground)] tabular-nums">
+              Transfers: {formatMoney(summary.scopedAccount.monthlyTransfersVolume, summary.scopedAccount.currencyCode)}
+            </p>
+          </div>
         </div>
       ) : null}
 
-          <section className="grid gap-6 lg:grid-cols-12">
+          <section className="grid gap-4 lg:grid-cols-12">
             <div className="lg:col-span-7">
               <DataTableShell
                 title={
@@ -291,7 +286,7 @@ export function DashboardOverviewFeature() {
                     : "Latest deposits, expenses, and account transfers."
                 }
                 actions={
-                  <Button asChild variant="ghost" size="sm" className="gap-1 text-xs">
+                  <Button asChild variant="ghost" size="sm" className="gap-1 text-xs hover:text-[var(--accent)]">
                     <Link href="/transactions">
                       View All <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
@@ -390,7 +385,7 @@ export function DashboardOverviewFeature() {
               </DataTableShell>
             </div>
 
-            <div className="space-y-6 lg:col-span-5">
+            <div className="space-y-4 lg:col-span-5">
               <Card>
                 <CardHeader className="flex flex-row items-center justify-between">
                   <div>
@@ -403,13 +398,13 @@ export function DashboardOverviewFeature() {
                           : "Spending pace for current cycle"}
                     </CardDescription>
                   </div>
-                  <Button asChild variant="ghost" size="sm">
+                  <Button asChild variant="ghost" size="sm" className="hover:text-[var(--accent)]">
                     <Link href="/monthly-finance">
                       Manage <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2.5">
                   {isLoadingSummary ? (
                     Array.from({ length: 3 }).map((_, i) => (
                       <div key={i} className="space-y-2 py-1">
@@ -431,14 +426,14 @@ export function DashboardOverviewFeature() {
                     summary.budgets.map((b) => (
                       <div
                         key={b.id}
-                        className="space-y-1.5 p-2 rounded-xl hover:bg-[var(--surface-muted)] transition-colors"
+                        className="space-y-1.5 rounded-xl p-2 transition-colors hover:bg-[var(--surface-muted)]/50"
                       >
                         <div className="flex items-center justify-between text-xs">
                           <div className="flex items-center gap-1.5 min-w-0">
                             <span
                               className="h-2.5 w-2.5 rounded-full shrink-0"
                               style={{
-                                backgroundColor: b.categoryColorHex || "#6366f1",
+                                backgroundColor: b.categoryColorHex || "var(--accent)",
                               }}
                             />
                             <span className="font-semibold text-[var(--foreground)] truncate">
@@ -456,8 +451,8 @@ export function DashboardOverviewFeature() {
                           <span
                             className={`text-[11px] font-semibold tabular-nums shrink-0 ml-2 ${
                               b.isOverBudget
-                                ? "text-red-500 font-bold"
-                                : "text-emerald-600 dark:text-emerald-400"
+                                ? "text-[var(--danger)]"
+                                : "text-[var(--accent)]"
                             }`}
                           >
                             {b.isOverBudget
@@ -496,13 +491,13 @@ export function DashboardOverviewFeature() {
                         : "Progress toward your future plans"}
                     </CardDescription>
                   </div>
-                  <Button asChild variant="ghost" size="sm">
+                  <Button asChild variant="ghost" size="sm" className="hover:text-[var(--accent)]">
                     <Link href="/savings">
                       View Goals <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2.5">
                   {isLoadingSummary ? (
                     Array.from({ length: 2 }).map((_, i) => (
                       <div key={i} className="space-y-2 py-1">
@@ -515,7 +510,7 @@ export function DashboardOverviewFeature() {
                     ))
                   ) : !summary || summary.savingsGoals.length === 0 ? (
                     <Alert variant="muted">
-                      <PiggyBank className="h-4 w-4" />
+                      <PiggyBank className="h-4 w-4 text-[var(--accent)]" />
                       <AlertTitle>No savings goals yet</AlertTitle>
                       <AlertDescription>
                         Create a goal in Savings Goals to start setting money
