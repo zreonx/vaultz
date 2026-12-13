@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -97,5 +99,89 @@ public sealed class HealthAndPipelineIntegrationTests : IClassFixture<WebApplica
         Assert.DoesNotContain("Vaultz.Api", applicationReferences);
         Assert.Contains("Vaultz.Domain", infrastructureAssembly.GetReferencedAssemblies().Select(a => a.Name));
         Assert.Contains("Vaultz.Application", infrastructureAssembly.GetReferencedAssemblies().Select(a => a.Name));
+    }
+
+    [Fact]
+    public async Task GetApiV1Health_ReturnsStandardSecurityHeaders_WithoutHstsInDevelopment()
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/v1/health");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+        Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+        Assert.Equal("no-referrer", Assert.Single(response.Headers.GetValues("Referrer-Policy")));
+        Assert.Equal(
+            "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+            Assert.Single(response.Headers.GetValues("Content-Security-Policy")));
+        Assert.Equal(
+            "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()",
+            Assert.Single(response.Headers.GetValues("Permissions-Policy")));
+        Assert.Equal("same-origin", Assert.Single(response.Headers.GetValues("Cross-Origin-Opener-Policy")));
+        Assert.Equal("none", Assert.Single(response.Headers.GetValues("X-Permitted-Cross-Domain-Policies")));
+
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.Contains(response.Headers.Pragma, p => string.Equals(p.Name, "no-cache", StringComparison.OrdinalIgnoreCase));
+
+        Assert.False(response.Headers.Contains("Server"));
+        Assert.False(response.Headers.Contains("X-Powered-By"));
+        Assert.False(response.Headers.Contains("Strict-Transport-Security"));
+    }
+
+    [Fact]
+    public async Task UnauthorizedApiRequest_StillIncludesSecurityHeaders()
+    {
+        using var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/v1/accounts");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("nosniff", Assert.Single(response.Headers.GetValues("X-Content-Type-Options")));
+        Assert.Equal("DENY", Assert.Single(response.Headers.GetValues("X-Frame-Options")));
+        Assert.True(response.Headers.Contains("Content-Security-Policy"));
+        Assert.True(response.Headers.CacheControl?.NoStore);
+    }
+
+    [Fact]
+    public async Task NonDevelopmentHttpsRequest_EmitsStrictTransportSecurityHeader()
+    {
+        var dbName = Guid.NewGuid().ToString();
+        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseEnvironment("Testing");
+            builder.ConfigureAppConfiguration((_, config) =>
+            {
+                config.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Resend:Enabled"] = "false",
+                    ["Resend:ApiKey"] = "",
+                });
+            });
+            builder.ConfigureServices(services =>
+            {
+                services.RemoveAll<DbContextOptions<VaultzDbContext>>();
+                services.RemoveAll<IDbContextOptionsConfiguration<VaultzDbContext>>();
+                services.AddDbContext<VaultzDbContext>(options =>
+                {
+                    options.UseInMemoryDatabase(dbName);
+                });
+
+                services.RemoveAll<IEmailService>();
+                services.AddSingleton<IEmailService, FakeEmailService>();
+            });
+        });
+
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+        });
+
+        var response = await client.GetAsync("/api/v1/health");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(
+            "max-age=31536000; includeSubDomains",
+            Assert.Single(response.Headers.GetValues("Strict-Transport-Security")));
     }
 }

@@ -8,6 +8,9 @@ using Vaultz.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Suppress Kestrel "Server" response header to reduce fingerprinting
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 // Load uncommitted local settings/secrets if present
 builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
@@ -104,6 +107,12 @@ if (app.Environment.IsDevelopment())
     }
 }
 
+if (!app.Environment.IsDevelopment())
+{
+    app.UseForwardedHeaders();
+}
+
+app.UseMiddleware<SecurityHeadersMiddleware>();
 app.UseExceptionHandler();
 app.UseMiddleware<RequestLoggingMiddleware>();
 
@@ -113,7 +122,6 @@ if (app.Environment.IsDevelopment())
 }
 else
 {
-    app.UseForwardedHeaders();
     app.UseHttpsRedirection();
 }
 
