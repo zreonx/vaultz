@@ -8,11 +8,11 @@ export const SITE_CONFIG = {
   githubUrl: "https://github.com/zreonx/vaultz",
   releasesUrl: "https://github.com/zreonx/vaultz/releases",
   issuesUrl: "https://github.com/zreonx/vaultz/issues",
-  androidReleaseVersion: "1.1.0",
+  androidReleaseVersion: "1.2.0",
   androidApkUrl:
-    "https://github.com/zreonx/vaultz/releases/download/v1.1.0/vaultz-mobile-1.1.0.apk",
+    "https://github.com/zreonx/vaultz/releases/download/v1.2.0/vaultz-mobile-1.2.0.apk",
   androidChecksumUrl:
-    "https://github.com/zreonx/vaultz/releases/download/v1.1.0/vaultz-mobile-1.1.0.apk.sha256",
+    "https://github.com/zreonx/vaultz/releases/download/v1.2.0/vaultz-mobile-1.2.0.apk.sha256",
   supportEmail: "support@zreon.space",
   privacyEmail: "privacy@zreon.space",
   securityEmail: "security@zreon.space",

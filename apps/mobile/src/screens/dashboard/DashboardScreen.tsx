@@ -73,7 +73,7 @@ function mapPresetIcon(icon: string): keyof typeof Ionicons.glyphMap {
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) => {
   const { activeWorkspace, hideBalance, toggleHideBalance, refetchAll } =
     useWorkspace();
-  const { pendingQueue, pendingCount, isSyncing, syncVersion, syncQueue, enqueueTransaction } =
+  const { pendingQueue, syncVersion, syncQueue, enqueueTransaction } =
     useOfflineSync();
   const { registerTargetRect, isTourActive, currentStepIndex, nextStep } =
     useTutorial();
@@ -663,58 +663,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({ navigation }) 
                 );
               })}
             </ScrollView>
-          </FadeInView>
-        )}
-
-        {/* Offline Pending Sync Banner */}
-        {pendingCount > 0 && (
-          <FadeInView delay={120} translateY={10}>
-            <View
-              style={[
-                styles.syncBanner,
-                {
-                  backgroundColor: colors.warningSoft,
-                  borderColor: isDark ? colors.borderSubtle : colors.warning,
-                },
-              ]}
-            >
-              <View style={styles.syncBannerLeft}>
-                <Ionicons
-                  name="cloud-upload-outline"
-                  size={18}
-                  color={colors.warning}
-                />
-                <View style={styles.syncBannerTexts}>
-                  <Text
-                    style={[styles.syncBannerTitle, { color: colors.textPrimary }]}
-                  >
-                    {pendingCount}{" "}
-                    {pendingCount === 1 ? "transaction" : "transactions"} saved
-                    offline
-                  </Text>
-                  <Text
-                    style={[styles.syncBannerSubtitle, { color: colors.textMuted }]}
-                  >
-                    Will sync automatically once connected
-                  </Text>
-                </View>
-              </View>
-              <TouchableOpacity
-                style={[
-                  styles.syncBannerBtn,
-                  {
-                    backgroundColor: colors.surface,
-                    borderColor: colors.borderSubtle,
-                  },
-                ]}
-                onPress={() => void syncQueue()}
-                disabled={isSyncing}
-              >
-                <Text style={[styles.syncBannerBtnText, { color: colors.accent }]}>
-                  {isSyncing ? "Syncing..." : "Sync Now"}
-                </Text>
-              </TouchableOpacity>
-            </View>
           </FadeInView>
         )}
 
@@ -1499,48 +1447,6 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontSize: 9,
     fontWeight: "700",
-  },
-  syncBanner: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    marginTop: spacing.sm,
-    marginBottom: spacing.xs,
-  },
-  syncBannerLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: spacing.sm,
-    flex: 1,
-  },
-  syncBannerTexts: {
-    flex: 1,
-  },
-  syncBannerTitle: {
-    ...typography.caption,
-    fontWeight: "700",
-    fontSize: 12,
-  },
-  syncBannerSubtitle: {
-    ...typography.caption,
-    fontSize: 10,
-    marginTop: 1,
-  },
-  syncBannerBtn: {
-    borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radius.md,
-    marginLeft: spacing.sm,
-  },
-  syncBannerBtnText: {
-    ...typography.caption,
-    fontWeight: "700",
-    fontSize: 11,
   },
   quickLogRow: {
     paddingVertical: spacing.xs,

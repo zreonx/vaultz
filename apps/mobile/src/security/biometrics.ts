@@ -3,9 +3,15 @@ import * as LocalAuthentication from "expo-local-authentication";
 export const biometrics = {
   async isAvailable(): Promise<boolean> {
     try {
-      const hasHardware = await LocalAuthentication.hasHardwareAsync();
-      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-      return hasHardware && isEnrolled;
+      const [enrolledLevel, hasHardware, isEnrolled] = await Promise.all([
+        LocalAuthentication.getEnrolledLevelAsync(),
+        LocalAuthentication.hasHardwareAsync(),
+        LocalAuthentication.isEnrolledAsync(),
+      ]);
+      return (
+        enrolledLevel !== LocalAuthentication.SecurityLevel.NONE ||
+        (hasHardware && isEnrolled)
+      );
     } catch {
       return false;
     }
@@ -13,29 +19,37 @@ export const biometrics = {
 
   async getBiometricType(): Promise<string> {
     try {
-      const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
+      const [types, enrolledLevel] = await Promise.all([
+        LocalAuthentication.supportedAuthenticationTypesAsync(),
+        LocalAuthentication.getEnrolledLevelAsync(),
+      ]);
       if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) {
-        return "Face ID";
+        return "Face ID or Passcode";
       }
       if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) {
-        return "Fingerprint";
+        return "Fingerprint or Passcode";
       }
       if (types.includes(LocalAuthentication.AuthenticationType.IRIS)) {
-        return "Iris Scan";
+        return "Iris or Passcode";
       }
-      return "Biometrics";
+      if (enrolledLevel === LocalAuthentication.SecurityLevel.SECRET) {
+        return "Device Passcode";
+      }
+      return "Biometrics or Passcode";
     } catch {
-      return "Biometrics";
+      return "Biometrics or Passcode";
     }
   },
 
-  async authenticate(promptMessage = "Unlock your Vaultz financial records"): Promise<boolean> {
+  async authenticate(promptMessage = "Unlock Vaultz"): Promise<boolean> {
     try {
       const result = await LocalAuthentication.authenticateAsync({
         promptMessage,
-        fallbackLabel: "Use Passcode",
-        cancelLabel: "Cancel",
+        promptSubtitle: "Use biometrics or your device PIN, pattern, or password",
+        fallbackLabel: "Use Device Passcode",
         disableDeviceFallback: false,
+        requireConfirmation: false,
+        biometricsSecurityLevel: "weak",
       });
       return result.success;
     } catch {

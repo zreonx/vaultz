@@ -7,6 +7,13 @@ import { secureStore } from "@/security/secureStore";
 import { localStorage } from "@/storage/localStorage";
 import { AuthResponse, UserResponse } from "@/types/api";
 
+export const AUTO_LOCK_OPTIONS = [
+  { label: "1m", ms: 60_000 },
+  { label: "5m", ms: 300_000 },
+  { label: "15m", ms: 900_000 },
+  { label: "30m", ms: 1_800_000 },
+] as const;
+
 export interface LoginOutcome {
   requiresTwoFactor: boolean;
   twoFactorType?: string | null;
@@ -22,6 +29,9 @@ interface AuthContextValue {
   isBiometricSupported: boolean;
   isBiometricEnabled: boolean;
   isHideBalance: boolean;
+  autoLockTimeoutMs: number;
+  setAutoLockTimeoutMs: (ms: number) => Promise<void>;
+  recordUserActivity: () => void;
   login: (email: string, pass: string) => Promise<LoginOutcome>;
   verifyTwoFactor: (
     email: string,
@@ -37,6 +47,7 @@ interface AuthContextValue {
   ) => Promise<void>;
   logout: () => Promise<void>;
   unlockWithBiometrics: () => Promise<boolean>;
+  unlockWithPassword: (password: string) => Promise<void>;
   toggleBiometrics: (enabled: boolean) => Promise<void>;
   setBiometricEnabled: (enabled: boolean) => Promise<boolean>;
   toggleHideBalance: () => Promise<void>;
@@ -59,40 +70,71 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isBiometricSupported, setIsBiometricSupported] = useState(false);
   const [isBiometricEnabled, setIsBiometricEnabled] = useState(false);
   const [isHideBalance, setIsHideBalance] = useState(false);
+  const [autoLockTimeoutMs, setAutoLockTimeoutMsState] = useState(300_000);
+
   const userRef = useRef<UserResponse | null>(null);
+  const lastActiveAtRef = useRef<number>(Date.now());
+  const backgroundedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     userRef.current = user;
   }, [user]);
 
-  const applyAuthResult = useCallback(async (res: AuthResponse) => {
-    if (res.token) {
-      await secureStore.saveToken(res.token);
-      setToken(res.token);
-    }
-    const prev = userRef.current;
-    const mergedUser: UserResponse = {
-      ...res.user,
-      twoFactorEnabled: res.user.twoFactorEnabled ?? prev?.twoFactorEnabled,
-      twoFactorType: res.user.twoFactorType ?? prev?.twoFactorType,
-    };
-    userRef.current = mergedUser;
-    setUser(mergedUser);
-    await secureStore.saveUserProfile(JSON.stringify(mergedUser));
-    setIsBiometricLocked(false);
+  const markActiveNow = useCallback(() => {
+    const now = Date.now();
+    lastActiveAtRef.current = now;
+    backgroundedAtRef.current = null;
+    void secureStore.setLastActiveAt(now);
   }, []);
+
+  const recordUserActivity = useCallback(() => {
+    const now = Date.now();
+    // Throttle AsyncStorage writes while updating ref immediately at 60fps
+    const shouldPersist = now - lastActiveAtRef.current >= 15_000;
+    lastActiveAtRef.current = now;
+    if (shouldPersist) {
+      void secureStore.setLastActiveAt(now);
+    }
+  }, []);
+
+  const applyAuthResult = useCallback(
+    async (res: AuthResponse) => {
+      if (res.token) {
+        await secureStore.saveToken(res.token);
+        setToken(res.token);
+      }
+      const prev = userRef.current;
+      const mergedUser: UserResponse = {
+        ...res.user,
+        twoFactorEnabled: res.user.twoFactorEnabled ?? prev?.twoFactorEnabled,
+        twoFactorType: res.user.twoFactorType ?? prev?.twoFactorType,
+      };
+      userRef.current = mergedUser;
+      setUser(mergedUser);
+      await secureStore.saveUserProfile(JSON.stringify(mergedUser));
+      markActiveNow();
+      setIsBiometricLocked(false);
+    },
+    [markActiveNow]
+  );
 
   // Load session on startup
   const bootstrapAsync = useCallback(async () => {
     try {
-      const storedToken = await secureStore.getToken();
-      const bioSupported = await biometrics.isAvailable();
-      const bioEnabled = await secureStore.isBiometricEnabled();
-      const hideBal = await secureStore.isHideBalanceEnabled();
+      const [storedToken, bioSupported, bioEnabled, hideBal, timeoutMs, storedLastActive] =
+        await Promise.all([
+          secureStore.getToken(),
+          biometrics.isAvailable(),
+          secureStore.isBiometricEnabled(),
+          secureStore.isHideBalanceEnabled(),
+          secureStore.getAutoLockTimeoutMs(),
+          secureStore.getLastActiveAt(),
+        ]);
 
       setIsBiometricSupported(bioSupported);
       setIsBiometricEnabled(bioEnabled);
       setIsHideBalance(hideBal);
+      setAutoLockTimeoutMsState(timeoutMs);
 
       if (storedToken) {
         setToken(storedToken);
@@ -105,9 +147,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           }
         }
 
-        // If biometric lock is enabled, require authentication once BiometricLockScreen mounts
+        // Only require unlock on cold startup when elapsed time exceeds configured timeout
         if (bioSupported && bioEnabled) {
-          setIsBiometricLocked(true);
+          const isExpired =
+            !storedLastActive || Date.now() - storedLastActive >= timeoutMs;
+          if (isExpired) {
+            setIsBiometricLocked(true);
+          } else {
+            markActiveNow();
+          }
         }
 
         // Verify token and refresh profile against server
@@ -139,7 +187,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [markActiveNow]);
 
   useEffect(() => {
     void bootstrapAsync();
@@ -158,23 +206,78 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // Lock when returning from background if biometrics is enabled
+  // Lock only after user has been away or inactive longer than autoLockTimeoutMs
   useEffect(() => {
     const subscription = AppState.addEventListener("change", (nextState: AppStateStatus) => {
-      if (nextState === "background" && isBiometricEnabled && isBiometricSupported && token) {
-        setIsBiometricLocked(true);
+      if (nextState === "background") {
+        const now = Date.now();
+        backgroundedAtRef.current = now;
+        lastActiveAtRef.current = now;
+        void secureStore.setLastActiveAt(now);
+      } else if (
+        nextState === "active" &&
+        isBiometricEnabled &&
+        isBiometricSupported &&
+        token &&
+        !isBiometricLocked
+      ) {
+        const awayMs = backgroundedAtRef.current
+          ? Date.now() - backgroundedAtRef.current
+          : 0;
+        if (awayMs >= autoLockTimeoutMs) {
+          setIsBiometricLocked(true);
+        } else {
+          markActiveNow();
+        }
       }
     });
     return () => subscription.remove();
-  }, [isBiometricEnabled, isBiometricSupported, token]);
+  }, [isBiometricEnabled, isBiometricSupported, token, isBiometricLocked, autoLockTimeoutMs, markActiveNow]);
+
+  // Lightweight foreground inactivity check
+  useEffect(() => {
+    if (!isBiometricEnabled || !isBiometricSupported || !token || isBiometricLocked) {
+      return;
+    }
+
+    const interval = setInterval(() => {
+      if (Date.now() - lastActiveAtRef.current >= autoLockTimeoutMs) {
+        setIsBiometricLocked(true);
+      }
+    }, 15_000);
+
+    return () => clearInterval(interval);
+  }, [isBiometricEnabled, isBiometricSupported, token, isBiometricLocked, autoLockTimeoutMs]);
+
+  const setAutoLockTimeoutMs = async (ms: number): Promise<void> => {
+    setAutoLockTimeoutMsState(ms);
+    await secureStore.setAutoLockTimeoutMs(ms);
+    markActiveNow();
+  };
 
   const unlockWithBiometrics = async (): Promise<boolean> => {
     const success = await biometrics.authenticate("Unlock Vaultz");
     if (success) {
+      markActiveNow();
       setIsBiometricLocked(false);
       return true;
     }
     return false;
+  };
+
+  const unlockWithPassword = async (password: string): Promise<void> => {
+    const email = userRef.current?.email;
+    if (!email) {
+      throw new Error("Session user email unavailable. Please sign in again.");
+    }
+    const res = await authApi.login(email, password);
+    if (res.token && !res.requiresTwoFactor) {
+      await applyAuthResult(res);
+    } else {
+      // Password verified for existing authenticated session (2FA already verified on sign-in)
+      markActiveNow();
+      setIsBiometricLocked(false);
+    }
   };
 
   const login = async (email: string, pass: string): Promise<LoginOutcome> => {
@@ -228,11 +331,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const setBiometricEnabled = async (enabled: boolean): Promise<boolean> => {
     if (enabled) {
       const available = await biometrics.isAvailable();
+      setIsBiometricSupported(available);
       if (!available) return false;
-      const authenticated = await biometrics.authenticate("Confirm biometrics to enable");
+      const authenticated = await biometrics.authenticate(
+        "Confirm device lock or biometrics to enable"
+      );
       if (authenticated) {
         await secureStore.setBiometricEnabled(true);
         setIsBiometricEnabled(true);
+        markActiveNow();
         return true;
       }
       return false;
@@ -256,17 +363,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const toggleBiometrics = async (enabled: boolean): Promise<void> => {
-    if (enabled) {
-      const authenticated = await biometrics.authenticate("Confirm biometrics to enable");
-      if (authenticated) {
-        await secureStore.setBiometricEnabled(true);
-        setIsBiometricEnabled(true);
-      }
-    } else {
-      await secureStore.setBiometricEnabled(false);
-      setIsBiometricEnabled(false);
-      setIsBiometricLocked(false);
-    }
+    await setBiometricEnabled(enabled);
   };
 
   const toggleHideBalance = async (): Promise<void> => {
@@ -286,11 +383,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isBiometricSupported,
         isBiometricEnabled,
         isHideBalance,
+        autoLockTimeoutMs,
+        setAutoLockTimeoutMs,
+        recordUserActivity,
         login,
         verifyTwoFactor,
         register,
         logout,
         unlockWithBiometrics,
+        unlockWithPassword,
         toggleBiometrics,
         setBiometricEnabled,
         toggleHideBalance,

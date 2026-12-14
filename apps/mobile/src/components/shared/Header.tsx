@@ -4,7 +4,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useNavigation } from "@react-navigation/native";
 import { useWorkspace } from "@/context/WorkspaceContext";
-import { useOfflineSync } from "@/context/OfflineSyncContext";
 import { useAuth } from "@/context/AuthContext";
 import { useTutorial } from "@/context/TutorialContext";
 import { useTheme } from "@/context/ThemeContext";
@@ -29,10 +28,9 @@ export const Header: React.FC<HeaderProps> = ({
     activeWorkspace,
     unreadNotificationsCount,
   } = useWorkspace();
-  const { pendingCount, isSyncing, syncQueue } = useOfflineSync();
   const { user } = useAuth();
   const { registerTargetRect } = useTutorial();
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [accountPickerVisible, setAccountPickerVisible] = useState(false);
   const [createAccountVisible, setCreateAccountVisible] = useState(false);
   const pillRef = React.useRef<any>(null);
@@ -109,35 +107,8 @@ export const Header: React.FC<HeaderProps> = ({
           )}
         </View>
 
-        {/* Right Side: Pending sync pill + Notifications Bell + Settings Avatar */}
+        {/* Right Side: Notifications Bell + Settings Avatar */}
         <View style={styles.rightContainer}>
-          {pendingCount > 0 && (
-            <TouchableOpacity
-              style={[
-                styles.headerSyncPill,
-                {
-                  backgroundColor: colors.warningSoft,
-                  borderColor: isDark ? colors.borderSubtle : colors.warning,
-                },
-              ]}
-              onPress={() => {
-                haptics.light();
-                void syncQueue();
-              }}
-              disabled={isSyncing}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Ionicons
-                name={isSyncing ? "sync" : "cloud-upload-outline"}
-                size={13}
-                color={colors.warning}
-              />
-              <Text style={[styles.headerSyncText, { color: colors.warning }]}>
-                {pendingCount}
-              </Text>
-            </TouchableOpacity>
-          )}
-
           <TouchableOpacity
             style={styles.iconButton}
             onPress={() => {
@@ -253,20 +224,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 2,
-  },
-  headerSyncPill: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: radius.full,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  headerSyncText: {
-    ...typography.caption,
-    fontSize: 11,
-    fontWeight: "700",
   },
   iconButton: {
     width: 36,

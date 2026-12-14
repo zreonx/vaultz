@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider, useTheme } from '@/context/ThemeContext';
-import { AuthProvider } from '@/context/AuthContext';
+import { AuthProvider, useAuth } from '@/context/AuthContext';
 import { WorkspaceProvider, useWorkspace } from '@/context/WorkspaceContext';
 import { OfflineSyncProvider } from '@/context/OfflineSyncContext';
 import { TutorialProvider } from '@/context/TutorialContext';
@@ -22,9 +22,13 @@ const queryClient = new QueryClient({
 function InnerApp() {
   const { colors, isDark } = useTheme();
   const { refetchAll } = useWorkspace();
+  const { recordUserActivity } = useAuth();
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.background }}>
+    <View
+      style={{ flex: 1, backgroundColor: colors.background }}
+      onTouchStart={recordUserActivity}
+    >
       <OfflineSyncProvider onSyncSuccess={refetchAll}>
         <TutorialProvider>
           <StatusBar style={isDark ? "light" : "dark"} />

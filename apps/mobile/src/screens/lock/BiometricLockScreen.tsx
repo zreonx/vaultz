@@ -1,93 +1,182 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, KeyboardAvoidingView, Platform, ScrollView } from 'react-native';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { ScreenWrapper } from '@/components/ui/ScreenWrapper';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 import { VaultzLogo } from '@/components/shared/VaultzLogo';
 import { typography, radius, spacing } from '@/theme/tokens';
 import { haptics } from '@/utils/haptics';
 
 export const BiometricLockScreen: React.FC = () => {
-  const { unlockWithBiometrics, logout, user } = useAuth();
-  const { colors, isDark } = useTheme();
+  const { unlockWithBiometrics, unlockWithPassword, logout, user } = useAuth();
+  const { colors } = useTheme();
   const [error, setError] = useState<string | null>(null);
+  const [showPasswordForm, setShowPasswordForm] = useState(false);
+  const [password, setPassword] = useState('');
+  const [isVerifyingPassword, setIsVerifyingPassword] = useState(false);
 
   const attemptUnlock = async () => {
     setError(null);
     const success = await unlockWithBiometrics();
     if (!success) {
-      setError('Biometric authentication failed or was cancelled');
+      setError('Authentication cancelled or failed. Try again or use your Vaultz password.');
     }
   };
 
   useEffect(() => {
-    attemptUnlock();
+    void attemptUnlock();
   }, []);
+
+  const handlePasswordUnlock = async () => {
+    if (!password) {
+      setError('Please enter your Vaultz password.');
+      haptics.error();
+      return;
+    }
+
+    try {
+      setIsVerifyingPassword(true);
+      setError(null);
+      await unlockWithPassword(password);
+      haptics.success();
+    } catch (err: any) {
+      haptics.error();
+      setError(err?.message || 'Incorrect Vaultz password. Please try again.');
+    } finally {
+      setIsVerifyingPassword(false);
+    }
+  };
 
   return (
     <ScreenWrapper includeBottomInset ambientVariant="hero">
-      <View style={styles.container}>
-        <View
-          style={[
-            styles.content,
-            {
-              backgroundColor: colors.surface,
-              borderColor: colors.borderSubtle,
-            },
-          ]}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={styles.flex}
+      >
+        <ScrollView
+          contentContainerStyle={styles.container}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <VaultzLogo size={60} style={styles.lockLogo} />
-
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Vaultz is Locked</Text>
-          <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-            Welcome back, {user?.fullName || user?.email || 'User'}. Confirm your identity to unlock.
-          </Text>
-
-          {error && (
-            <View
-              style={[
-                styles.errorBox,
-                {
-                  backgroundColor: colors.dangerSoft,
-                  borderColor: colors.danger,
-                },
-              ]}
-            >
-              <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
-            </View>
-          )}
-
-          <Button
-            title="Unlock with Biometrics"
-            variant="primary"
-            leftIcon="finger-print-outline"
-            onPress={attemptUnlock}
-            style={styles.unlockButton}
-          />
-
-          <TouchableOpacity
-            style={styles.logoutButton}
-            onPress={() => {
-              haptics.medium();
-              logout();
-            }}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          <View
+            style={[
+              styles.content,
+              {
+                backgroundColor: colors.surface,
+                borderColor: colors.borderSubtle,
+              },
+            ]}
           >
-            <Text style={[styles.logoutText, { color: colors.textMuted }]}>Sign Out</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
+            <VaultzLogo size={60} style={styles.lockLogo} />
+
+            <Text style={[styles.title, { color: colors.textPrimary }]}>Vaultz is Locked</Text>
+            <Text style={[styles.subtitle, { color: colors.textMuted }]}>
+              Welcome back, {user?.fullName || user?.email || 'User'}. Unlock with biometrics, your phone PIN/pattern/password, or your Vaultz password.
+            </Text>
+
+            {error && (
+              <View
+                style={[
+                  styles.errorBox,
+                  {
+                    backgroundColor: colors.dangerSoft,
+                    borderColor: colors.danger,
+                  },
+                ]}
+              >
+                <Text style={[styles.errorText, { color: colors.danger }]}>{error}</Text>
+              </View>
+            )}
+
+            {showPasswordForm ? (
+              <View style={styles.passwordSection}>
+                <Input
+                  label="Vaultz Password"
+                  placeholder="Enter your account password"
+                  value={password}
+                  onChangeText={(val) => {
+                    setPassword(val);
+                    if (error) setError(null);
+                  }}
+                  isPassword
+                  leftIcon="lock-closed-outline"
+                  returnKeyType="done"
+                  onSubmitEditing={() => void handlePasswordUnlock()}
+                />
+                <Button
+                  title="Unlock with Password"
+                  variant="primary"
+                  leftIcon="key-outline"
+                  onPress={() => void handlePasswordUnlock()}
+                  isLoading={isVerifyingPassword}
+                  style={styles.unlockButton}
+                />
+                <Button
+                  title="Use Biometrics / Phone Lock"
+                  variant="secondary"
+                  leftIcon="shield-checkmark-outline"
+                  onPress={() => {
+                    setShowPasswordForm(false);
+                    setError(null);
+                    void attemptUnlock();
+                  }}
+                  disabled={isVerifyingPassword}
+                  style={styles.secondaryButton}
+                />
+              </View>
+            ) : (
+              <>
+                <Button
+                  title="Unlock with Device Security"
+                  variant="primary"
+                  leftIcon="shield-checkmark-outline"
+                  onPress={() => void attemptUnlock()}
+                  style={styles.unlockButton}
+                />
+
+                <Button
+                  title="Use Vaultz Password"
+                  variant="secondary"
+                  leftIcon="key-outline"
+                  onPress={() => {
+                    haptics.light();
+                    setError(null);
+                    setShowPasswordForm(true);
+                  }}
+                  style={styles.secondaryButton}
+                />
+              </>
+            )}
+
+            <TouchableOpacity
+              style={styles.logoutButton}
+              onPress={() => {
+                haptics.medium();
+                void logout();
+              }}
+              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+            >
+              <Text style={[styles.logoutText, { color: colors.textMuted }]}>Sign Out</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </ScreenWrapper>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
+  flex: {
     flex: 1,
+  },
+  container: {
+    flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xl,
   },
   content: {
     width: '100%',
@@ -108,13 +197,13 @@ const styles = StyleSheet.create({
   subtitle: {
     ...typography.body,
     textAlign: 'center',
-    marginBottom: spacing.xl,
+    marginBottom: spacing.lg,
     lineHeight: 20,
     fontSize: 13,
   },
   errorBox: {
     width: '100%',
-    borderWidth: 1,
+    borderWidth: StyleSheet.hairlineWidth,
     borderRadius: radius.md,
     padding: spacing.sm,
     marginBottom: spacing.md,
@@ -124,7 +213,14 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontWeight: '500',
   },
+  passwordSection: {
+    width: '100%',
+  },
   unlockButton: {
+    width: '100%',
+    marginBottom: spacing.sm,
+  },
+  secondaryButton: {
     width: '100%',
     marginBottom: spacing.md,
   },

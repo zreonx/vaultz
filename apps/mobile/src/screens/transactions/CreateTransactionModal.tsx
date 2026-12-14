@@ -3,6 +3,7 @@ import { Alert, View, Text, StyleSheet, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { ModalSheet } from "@/components/ui/ModalSheet";
 import { Input } from "@/components/ui/Input";
+import { DatePickerField } from "@/components/ui/DatePickerField";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { PressableScale } from "@/components/ui/PressableScale";
@@ -18,7 +19,7 @@ import {
   formatMoney,
   getReferenceExchangeRate,
 } from "@/utils/currency";
-import { getLocalDateString } from "@/utils/date";
+import { getLocalDateString, parseLocalDate } from "@/utils/date";
 import { haptics } from "@/utils/haptics";
 import {
   AccountAllocationsOverviewResponse,
@@ -81,6 +82,7 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
   const [description, setDescription] = useState("");
   const [notes, setNotes] = useState("");
   const [occurredOn, setOccurredOn] = useState(getTodayIso());
+  const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const [destinationAccountId, setDestinationAccountId] = useState<string>("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -94,7 +96,11 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
 
   // Synchronize form whenever modal opens, defaultType changes, or editingTransaction changes
   useEffect(() => {
-    if (!visible) return;
+    if (!visible) {
+      setIsDatePickerOpen(false);
+      return;
+    }
+    setIsDatePickerOpen(false);
     setError(null);
     setDestAmountEdited(false);
 
@@ -217,6 +223,7 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
     setSelectedCategoryId(null);
     setFallbackLabel(FALLBACK_LABELS[newType][0]);
     if (newType !== "Expense") setSelectedSliceId("");
+    setIsDatePickerOpen(false);
     setError(null);
   };
 
@@ -250,6 +257,13 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
       }
     }
 
+    const resolvedOccurredOn = occurredOn.trim() || getTodayIso();
+    if (!parseLocalDate(resolvedOccurredOn)) {
+      setError("Please select a valid transaction date");
+      haptics.error();
+      return;
+    }
+
     const selectedCategoryObj = filteredCategories.find(
       (c) => c.id === selectedCategoryId
     );
@@ -271,7 +285,7 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
           amount: parsedAmount,
           destinationAmount:
             type === "Transfer" ? parsedDestAmount : null,
-          occurredOn: occurredOn.trim() || getTodayIso(),
+          occurredOn: resolvedOccurredOn,
           description: effectiveDescription,
           notes: notes.trim() || null,
         });
@@ -286,7 +300,7 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
           category: resolvedCategoryName,
           categoryId: type === "Transfer" ? null : selectedCategoryId,
           description: effectiveDescription,
-          transactionDate: getLocalDateString(),
+          transactionDate: resolvedOccurredOn,
           destinationAccountId:
             type === "Transfer" ? destinationAccountId : undefined,
           destinationAccountName: selectedDestAccount?.name,
@@ -507,6 +521,19 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
           }}
           currencyCode={activeCurrency}
           autoFocus={false}
+        />
+
+        {/* Date Picker */}
+        <DatePickerField
+          label="Date"
+          value={occurredOn}
+          onChange={(nextDate) => {
+            setOccurredOn(nextDate);
+            if (error) setError(null);
+          }}
+          open={isDatePickerOpen}
+          onOpenChange={setIsDatePickerOpen}
+          disabled={isLoading}
         />
 
         {/* Destination Account Selection for Transfer */}
@@ -798,17 +825,6 @@ export const CreateTransactionModal: React.FC<CreateTransactionModalProps> = ({
                   })}
             </View>
           </View>
-        )}
-
-        {/* Date Input in Edit mode */}
-        {isEditing && (
-          <Input
-            label="Date (YYYY-MM-DD)"
-            placeholder="2026-11-19"
-            value={occurredOn}
-            onChangeText={setOccurredOn}
-            leftIcon="calendar-outline"
-          />
         )}
 
         {/* Description / Note Inputs */}

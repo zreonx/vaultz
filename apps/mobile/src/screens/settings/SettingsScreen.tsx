@@ -1,6 +1,8 @@
-import React, { useCallback, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   Alert,
+  Animated,
+  Easing,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -10,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useNavigation } from "@react-navigation/native";
 import { ScreenWrapper } from "@/components/ui/ScreenWrapper";
 import { Card } from "@/components/ui/Card";
@@ -18,13 +21,12 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { ModalSheet } from "@/components/ui/ModalSheet";
 import { StackHeader } from "@/components/shared/StackHeader";
-import { useAuth } from "@/context/AuthContext";
+import { AUTO_LOCK_OPTIONS, useAuth } from "@/context/AuthContext";
 import { useWorkspace } from "@/context/WorkspaceContext";
 import { useOfflineSync } from "@/context/OfflineSyncContext";
 import { useTutorial } from "@/context/TutorialContext";
 import { useTheme, type ThemeMode } from "@/context/ThemeContext";
 import { authApi } from "@/api/auth";
-import { showSyncNotification } from "@/utils/notifications";
 import { SUPPORTED_CURRENCIES, SupportedCurrencyCode } from "@/utils/currency";
 import { radius, spacing, typography } from "@/theme/tokens";
 import { haptics } from "@/utils/haptics";
@@ -36,6 +38,8 @@ export const SettingsScreen: React.FC = () => {
     applyAuthResult,
     isBiometricEnabled,
     setBiometricEnabled,
+    autoLockTimeoutMs,
+    setAutoLockTimeoutMs,
     logout,
   } = useAuth();
   const {
@@ -45,19 +49,45 @@ export const SettingsScreen: React.FC = () => {
     refetchAll,
   } = useWorkspace();
   const {
-    pendingQueue,
     pendingCount,
     failedCount,
     isSyncing,
     isOnline,
     lastSyncAt,
-    syncQueue,
+    syncNow,
     checkConnectivity,
   } = useOfflineSync();
   const { resetTour } = useTutorial();
-  const { themeMode, setThemeMode, colors, isDark } = useTheme();
+  const { themeMode, setThemeMode, colors } = useTheme();
 
   const [isUpdatingBio, setIsUpdatingBio] = useState(false);
+  const spinValue = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (isSyncing) {
+      spinValue.setValue(0);
+      const loop = Animated.loop(
+        Animated.timing(spinValue, {
+          toValue: 1,
+          duration: 900,
+          easing: Easing.linear,
+          useNativeDriver: true,
+        })
+      );
+      loop.start();
+      return () => {
+        loop.stop();
+        spinValue.setValue(0);
+      };
+    }
+    spinValue.setValue(0);
+    return undefined;
+  }, [isSyncing, spinValue]);
+
+  const spinInterpolate = spinValue.interpolate({
+    inputRange: [0, 1],
+    outputRange: ["0deg", "360deg"],
+  });
 
   // Edit profile modal
   const [profileModalVisible, setProfileModalVisible] = useState(false);
@@ -94,8 +124,8 @@ export const SettingsScreen: React.FC = () => {
       const success = await setBiometricEnabled(value);
       if (!success && value) {
         Alert.alert(
-          "Biometrics Unavailable",
-          "Biometric hardware is not enrolled or supported on this device."
+          "Device Security Required",
+          "Set up biometrics or a screen lock (PIN, pattern, or password) in device settings first."
         );
       }
     } catch (err: any) {
@@ -195,23 +225,10 @@ export const SettingsScreen: React.FC = () => {
   };
 
   const handleSyncNow = async () => {
+    if (isSyncing) return;
     haptics.light();
-    const result = await syncQueue();
+    await syncNow();
     await refetchAll();
-    if (result.failed > 0) {
-      Alert.alert(
-        "Partial Sync",
-        `${result.synced} synced, ${result.failed} could not sync yet.`
-      );
-    } else if (result.synced > 0) {
-      Alert.alert("Sync Complete", `${result.synced} offline transaction(s) synced.`);
-    } else {
-      Alert.alert("Up to Date", "Your accounts and transactions are in sync with the cloud.");
-      void showSyncNotification(
-        "Vaultz Cloud Sync",
-        "All accounts and transactions are in sync with cloud."
-      );
-    }
   };
 
   return (
@@ -225,16 +242,14 @@ export const SettingsScreen: React.FC = () => {
         {/* Profile Header Card */}
         <Card onPress={openProfileModal} style={styles.profileCard}>
           <View style={styles.profileRow}>
-            <View
-              style={[
-                styles.avatar,
-                {
-                  backgroundColor: isDark ? colors.surfaceSubtle : colors.accentSoft,
-                  borderColor: colors.borderSubtle,
-                },
-              ]}
-            >
-              <Text style={[styles.avatarText, { color: colors.accent }]}>{initials}</Text>
+            <View style={styles.avatar}>
+              <LinearGradient
+                colors={colors.accentGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+              <Text style={[styles.avatarText, { color: colors.accentForeground }]}>{initials}</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[styles.profileName, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -355,13 +370,13 @@ export const SettingsScreen: React.FC = () => {
             ]}
           >
             <View style={styles.rowLeft}>
-              <Ionicons name="finger-print-outline" size={20} color={colors.textSecondary} />
+              <Ionicons name="shield-checkmark-outline" size={20} color={colors.textSecondary} />
               <View style={{ flex: 1 }}>
                 <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
-                  Biometric App Lock
+                  App Lock
                 </Text>
                 <Text style={[styles.rowSub, { color: colors.textMuted }]}>
-                  Require Face ID / Fingerprint on launch
+                  Use biometrics or phone PIN, pattern, or password
                 </Text>
               </View>
             </View>
@@ -372,6 +387,73 @@ export const SettingsScreen: React.FC = () => {
               trackColor={{ false: colors.border, true: colors.accent }}
             />
           </View>
+
+          {isBiometricEnabled ? (
+            <View
+              style={[
+                styles.themeSection,
+                {
+                  borderBottomWidth: StyleSheet.hairlineWidth,
+                  borderBottomColor: colors.borderSubtle,
+                },
+              ]}
+            >
+              <View>
+                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
+                  Auto-Lock Timeout
+                </Text>
+                <Text style={[styles.rowSub, { color: colors.textMuted }]}>
+                  Lock automatically after inactivity or leaving the app
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.themeSegment,
+                  { backgroundColor: colors.surfaceMuted, borderColor: colors.borderSubtle },
+                ]}
+              >
+                {AUTO_LOCK_OPTIONS.map((option) => {
+                  const active = autoLockTimeoutMs === option.ms;
+                  return (
+                    <Pressable
+                      key={option.label}
+                      onPress={() => {
+                        haptics.selection();
+                        void setAutoLockTimeoutMs(option.ms);
+                      }}
+                      style={({ pressed }) => [
+                        styles.themeBtn,
+                        active
+                          ? {
+                              backgroundColor: colors.surface,
+                              borderColor: colors.border,
+                            }
+                          : {
+                              backgroundColor: "transparent",
+                              borderColor: "transparent",
+                            },
+                        pressed ? { opacity: 0.75 } : null,
+                      ]}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: active }}
+                    >
+                      <Text
+                        style={[
+                          styles.themeBtnText,
+                          {
+                            color: active ? colors.accent : colors.textSecondary,
+                            fontWeight: active ? "700" : "500",
+                          },
+                        ]}
+                      >
+                        {option.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          ) : null}
 
           <TouchableOpacity
             onPress={openPasswordModal}
@@ -499,64 +581,90 @@ export const SettingsScreen: React.FC = () => {
           </TouchableOpacity>
         </Card>
 
-        {/* Offline & Connection */}
+        {/* Connectivity & Sync */}
         <Text style={[styles.sectionLabel, { color: colors.textMuted }]}>
           CONNECTIVITY & SYNC
         </Text>
         <Card style={styles.groupCard}>
-          <View
-            style={[
+          <Pressable
+            onPress={() => void handleSyncNow()}
+            disabled={isSyncing}
+            style={({ pressed }) => [
               styles.navRow,
-              {
-                borderBottomWidth: StyleSheet.hairlineWidth,
-                borderBottomColor: colors.borderSubtle,
-              },
+              pressed && !isSyncing ? { opacity: 0.78 } : null,
             ]}
+            accessibilityRole="button"
+            accessibilityLabel="Sync records with cloud"
           >
             <View style={styles.rowLeft}>
-              <Ionicons
-                name={isOnline === false ? "cloud-offline-outline" : "cloud-done-outline"}
-                size={20}
-                color={isOnline === false ? colors.warning : colors.accent}
-              />
+              <View style={styles.syncIconWrap}>
+                {isSyncing ? (
+                  <Animated.View style={{ transform: [{ rotate: spinInterpolate }] }}>
+                    <Ionicons name="sync-outline" size={20} color={colors.accent} />
+                  </Animated.View>
+                ) : isOnline === false ? (
+                  <Ionicons name="cloud-offline-outline" size={20} color={colors.warning} />
+                ) : failedCount > 0 ? (
+                  <Ionicons name="alert-circle-outline" size={20} color={colors.danger} />
+                ) : pendingCount > 0 ? (
+                  <Ionicons name="cloud-upload-outline" size={20} color={colors.accent} />
+                ) : (
+                  <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
+                )}
+              </View>
               <View style={{ flex: 1 }}>
                 <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>
-                  {isOnline === null
-                    ? "Checking Server..."
-                    : isOnline
-                    ? "Connected to Server"
-                    : "Working Offline"}
+                  {isSyncing
+                    ? "Syncing..."
+                    : failedCount > 0
+                    ? "Sync Issue"
+                    : pendingCount > 0
+                    ? "Pending Sync"
+                    : isOnline === false
+                    ? "Offline"
+                    : "Synced"}
                 </Text>
                 <Text style={[styles.rowSub, { color: colors.textMuted }]}>
-                  {pendingQueue.length > 0
-                    ? failedCount > 0 && pendingCount === 0
-                      ? `${failedCount} transaction(s) failed to sync`
-                      : failedCount > 0
-                      ? `${pendingCount} queued · ${failedCount} failed`
-                      : `${pendingCount} offline transaction(s) queued`
+                  {isSyncing
+                    ? "Syncing records in the background..."
+                    : failedCount > 0
+                    ? `${failedCount} item${failedCount === 1 ? "" : "s"} failed · Tap to retry`
+                    : pendingCount > 0
+                    ? `${pendingCount} item${pendingCount === 1 ? "" : "s"} queued · Tap to sync`
+                    : isOnline === false
+                    ? "Changes will sync automatically once online"
                     : lastSyncAt
-                    ? `Last synced ${lastSyncAt.toLocaleTimeString([], {
+                    ? `All changes synced · ${lastSyncAt.toLocaleTimeString([], {
                         hour: "2-digit",
                         minute: "2-digit",
                       })}`
-                    : "All records synchronized"}
+                    : "All records up to date · Tap to sync"}
                 </Text>
               </View>
             </View>
-            {pendingQueue.length > 0 ? (
-              <Button
-                title={failedCount > 0 && pendingCount === 0 ? "Retry Sync" : "Sync"}
-                size="sm"
-                isLoading={isSyncing}
-                onPress={handleSyncNow}
-              />
-            ) : (
-              <Badge
-                label={isOnline ? "Online" : isOnline === false ? "Offline" : "Checking"}
-                variant={isOnline ? "success" : isOnline === false ? "warning" : "default"}
-              />
-            )}
-          </View>
+            <Badge
+              label={
+                isSyncing
+                  ? "Syncing"
+                  : failedCount > 0
+                  ? "Retry"
+                  : pendingCount > 0
+                  ? "Queued"
+                  : isOnline === false
+                  ? "Offline"
+                  : "Synced"
+              }
+              variant={
+                isSyncing
+                  ? "info"
+                  : failedCount > 0
+                  ? "danger"
+                  : pendingCount > 0 || isOnline === false
+                  ? "warning"
+                  : "success"
+              }
+            />
+          </Pressable>
         </Card>
 
         <Button
@@ -697,10 +805,10 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   avatar: {
-    width: 52,
-    height: 52,
-    borderRadius: 26,
-    borderWidth: 1,
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -788,6 +896,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: spacing.md,
+  },
+  syncIconWrap: {
+    width: 24,
+    height: 24,
+    alignItems: "center",
+    justifyContent: "center",
   },
   rowTitle: {
     ...typography.bodyLarge,

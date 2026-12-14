@@ -12,7 +12,6 @@ import { transactionsApi, CreateTransactionRequest } from '@/api/transactions';
 import { ApiError, getApiBaseUrl } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
 import { haptics } from '@/utils/haptics';
-import { showSyncNotification } from '@/utils/notifications';
 
 export interface QueuedTransaction {
   id: string;
@@ -48,6 +47,7 @@ interface OfflineSyncContextValue {
     tx: Omit<QueuedTransaction, 'id' | 'createdAt' | 'syncStatus' | 'retryCount'>
   ) => Promise<QueuedTransaction>;
   syncQueue: () => Promise<{ synced: number; failed: number }>;
+  syncNow: () => Promise<{ synced: number; failed: number }>;
   removeQueuedTransaction: (id: string) => Promise<void>;
   clearQueue: () => Promise<void>;
   checkConnectivity: () => Promise<boolean>;
@@ -75,16 +75,23 @@ export const OfflineSyncProvider: React.FC<{
   const [isOnline, setIsOnline] = useState<boolean | null>(null);
   const [lastSyncAt, setLastSyncAt] = useState<Date | null>(null);
   const [syncVersion, setSyncVersion] = useState<number>(0);
+
   const isSyncingRef = useRef(false);
+  const queueRef = useRef<QueuedTransaction[]>([]);
+
+  const updateQueueState = useCallback((nextQueue: QueuedTransaction[]) => {
+    queueRef.current = nextQueue;
+    setQueue(nextQueue);
+  }, []);
 
   // Clear in-memory queue when user logs out
   useEffect(() => {
     if (!token) {
-      setQueue([]);
+      updateQueueState([]);
     }
-  }, [token]);
+  }, [token, updateQueueState]);
 
-  // Load pending queue from secure storage on startup
+  // Load pending queue from storage on startup
   useEffect(() => {
     let isMounted = true;
     (async () => {
@@ -97,7 +104,7 @@ export const OfflineSyncProvider: React.FC<{
             ...item,
             syncStatus: item.syncStatus === 'syncing' ? ('pending' as const) : item.syncStatus,
           }));
-          setQueue(normalized);
+          updateQueueState(normalized);
         }
       } catch {
         // Ignore parsing errors
@@ -106,9 +113,9 @@ export const OfflineSyncProvider: React.FC<{
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [updateQueueState]);
 
-  // Save queue to secure storage whenever it changes
+  // Save queue to storage whenever it changes
   const persistQueue = async (newQueue: QueuedTransaction[]) => {
     try {
       await localStorage.setItem(STORAGE_KEY, JSON.stringify(newQueue));
@@ -137,23 +144,13 @@ export const OfflineSyncProvider: React.FC<{
     }
   }, []);
 
-  // Sync the pending queue with backend API
+  // Sync the pending queue silently in the background
   const syncQueue = useCallback(async (): Promise<{ synced: number; failed: number }> => {
     if (isSyncingRef.current) {
       return { synced: 0, failed: 0 };
     }
 
-    // Read latest queue from storage to prevent stale closure
-    let currentQueue: QueuedTransaction[] = [];
-    try {
-      const stored = await localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        currentQueue = JSON.parse(stored);
-      }
-    } catch {
-      currentQueue = queue;
-    }
-
+    const currentQueue = queueRef.current;
     if (currentQueue.length === 0) {
       return { synced: 0, failed: 0 };
     }
@@ -225,7 +222,7 @@ export const OfflineSyncProvider: React.FC<{
     }
 
     // Persist and update state
-    setQueue(remainingQueue);
+    updateQueueState(remainingQueue);
     await persistQueue(remainingQueue);
     setLastSyncAt(new Date());
 
@@ -235,22 +232,44 @@ export const OfflineSyncProvider: React.FC<{
     if (syncedCount > 0) {
       setSyncVersion((v) => v + 1);
       haptics.success();
-      void showSyncNotification(
-        'Vaultz Cloud Sync Complete',
-        `Successfully synced ${syncedCount} offline transaction${syncedCount > 1 ? 's' : ''} to cloud.`
-      );
       if (onSyncSuccess) {
         await onSyncSuccess();
       }
-    } else if (failedCount > 0) {
-      void showSyncNotification(
-        'Vaultz Sync Alert',
-        `${failedCount} transaction${failedCount > 1 ? 's' : ''} could not sync with server.`
-      );
     }
 
     return { synced: syncedCount, failed: failedCount };
-  }, [queue, onSyncSuccess]);
+  }, [onSyncSuccess, updateQueueState]);
+
+  // Manual sync helper used by Settings row: runs connectivity check, syncs queue,
+  // refreshes workspace data, and maintains a brief visible spin cycle (~500ms) for clear UI feedback.
+  const syncNow = useCallback(async (): Promise<{ synced: number; failed: number }> => {
+    if (isSyncingRef.current) {
+      return { synced: 0, failed: 0 };
+    }
+
+    const startedAt = Date.now();
+    setIsSyncing(true);
+
+    try {
+      const result = await syncQueue();
+      const online = await checkConnectivity();
+      if (online) {
+        setLastSyncAt(new Date());
+        if (onSyncSuccess) {
+          await onSyncSuccess();
+        }
+      }
+      return result;
+    } finally {
+      const elapsed = Date.now() - startedAt;
+      if (elapsed < 500) {
+        await new Promise((resolve) => setTimeout(resolve, 500 - elapsed));
+      }
+      if (!isSyncingRef.current) {
+        setIsSyncing(false);
+      }
+    }
+  }, [syncQueue, checkConnectivity, onSyncSuccess]);
 
   // Enqueue a new transaction locally
   const enqueueTransaction = useCallback(
@@ -265,8 +284,8 @@ export const OfflineSyncProvider: React.FC<{
         retryCount: 0,
       };
 
-      const updatedQueue = [...queue, newItem];
-      setQueue(updatedQueue);
+      const updatedQueue = [...queueRef.current, newItem];
+      updateQueueState(updatedQueue);
       await persistQueue(updatedQueue);
 
       // Immediately attempt background sync if connectivity is alive
@@ -274,38 +293,45 @@ export const OfflineSyncProvider: React.FC<{
 
       return newItem;
     },
-    [queue, syncQueue]
+    [syncQueue, updateQueueState]
   );
 
   // Remove a specific queued transaction
   const removeQueuedTransaction = useCallback(
     async (id: string): Promise<void> => {
-      const updated = queue.filter((q) => q.id !== id);
-      setQueue(updated);
+      const updated = queueRef.current.filter((q) => q.id !== id);
+      updateQueueState(updated);
       await persistQueue(updated);
     },
-    [queue]
+    [updateQueueState]
   );
 
   // Clear entire queue
   const clearQueue = useCallback(async (): Promise<void> => {
-    setQueue([]);
+    updateQueueState([]);
     await localStorage.removeItem(STORAGE_KEY);
-  }, []);
+  }, [updateQueueState]);
 
-  // Listen to AppState (when app comes back from background to active, attempt sync)
+  // Attempt silent background sync on startup once authenticated
+  useEffect(() => {
+    if (token && queue.length > 0 && !isSyncingRef.current) {
+      void syncQueue();
+    }
+  }, [token, queue.length, syncQueue]);
+
+  // Listen to AppState (when app comes back from background to active, attempt silent sync)
   useEffect(() => {
     const handleAppStateChange = (nextState: AppStateStatus) => {
-      if (nextState === 'active' && queue.length > 0) {
+      if (nextState === 'active' && queueRef.current.length > 0) {
         void syncQueue();
       }
     };
 
     const sub = AppState.addEventListener('change', handleAppStateChange);
     return () => sub.remove();
-  }, [queue.length, syncQueue]);
+  }, [syncQueue]);
 
-  // Periodic sync check every 25 seconds if there are pending items
+  // Periodic background sync check every 15 seconds while there are pending items
   useEffect(() => {
     if (queue.length === 0) return;
 
@@ -313,7 +339,7 @@ export const OfflineSyncProvider: React.FC<{
       if (!isSyncingRef.current) {
         void syncQueue();
       }
-    }, 25000);
+    }, 15000);
 
     return () => clearInterval(interval);
   }, [queue.length, syncQueue]);
@@ -330,6 +356,7 @@ export const OfflineSyncProvider: React.FC<{
         lastSyncAt,
         enqueueTransaction,
         syncQueue,
+        syncNow,
         removeQueuedTransaction,
         clearQueue,
         checkConnectivity,
